@@ -1,0 +1,45 @@
+[project]
+name = "sts2-bot"
+version = "0.1.0"
+description = "Local AI that plays Slay the Spire 2 through a game mod"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "pydantic>=2.14.3",
+    "sts2-sim",
+]
+
+[dependency-groups]
+dev = [
+    "jsonschema>=4.26.0",
+    "pytest",
+    "ruff",
+]
+
+[build-system]
+requires = ["uv_build>=0.10,<0.11"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = ""
+module-name = "bot"
+
+[tool.pytest.ini_options]
+testpaths = ["bot/tests"]
+markers = ["live: needs the game running with the STS2MCP bridge (skipped when it is not)"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "D"]
+ignore = ["D203", "D213"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"bot/tests/**" = ["D"]
+
+[tool.uv.sources]
+sts2-sim = { path = "sim/py" }

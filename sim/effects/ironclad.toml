@@ -1,0 +1,649 @@
+# Card effects of the Ironclad, read from the decompiled `OnPlay` methods of v0.111.1.
+# Numbers come from `data/<version>/cards.json`; an entry names the var each op reads.
+# `effect.rs` documents the format. A card with no entry is unimplemented; the cards below with
+# `unimplemented` say what is missing and which plan step owns it.
+
+verified_against = "v0.111.1"
+
+[cards]
+
+[cards.AGGRESSION]
+source = "Aggression.OnPlay"
+effects = [
+  { op = "apply_power", power = "AGGRESSION_POWER", amount = 1, target = "self" },
+]
+
+[cards.BARRICADE]
+source = "Barricade.OnPlay"
+effects = [
+  { op = "apply_power", power = "BARRICADE_POWER", amount = 1, target = "self" },
+]
+
+[cards.BASH]
+source = "Bash.OnPlay"
+effects = [
+  { op = "damage", amount = "Damage", target = "chosen" },
+  { op = "apply_power", power = "VULNERABLE_POWER", amount = "VulnerablePower", target = "chosen" },
+]
+
+[cards.BATTLE_TRANCE]
+source = "BattleTrance.OnPlay"
+effects = [
+  { op = "draw", amount = "Cards" },
+  { op = "apply_power", power = "NO_DRAW_POWER", amount = 1, target = "self" },
+]
+
+[cards.BLAZE]
+source = "Blaze.OnPlay"
+effects = [
+  { op = "apply_power", power = "STRENGTH_POWER", amount = "StrengthPower", target = "chosen" },
+]
+
+[cards.BLOODLETTING]
+source = "Bloodletting.OnPlay"
+effects = [
+  { op = "lose_hp", amount = "HpLoss" },
+  { op = "gain_energy", amount = "Energy" },
+]
+
+[cards.BLOOD_WALL]
+source = "BloodWall.OnPlay"
+effects = [
+  { op = "lose_hp", amount = "HpLoss" },
+  { op = "block", amount = "Block" },
+]
+
+[cards.BLUDGEON]
+source = "Bludgeon.OnPlay"
+effects = [
+  { op = "damage", amount = "Damage", target = "chosen" },
+]
+
+[cards.BREAK]
+source = "Break.OnPlay"
+effects = [
+  { op = "damage", amount = "Damage", target = "chosen" },
+  { op = "apply_power", power = "VULNERABLE_POWER", amount = "VulnerablePower", target = "chosen" },
+]
+
+[cards.BREAKTHROUGH]
+source = "Breakthrough.OnPlay"
+effects = [
+  { op = "lose_hp", amount = "HpLoss" },
+  { op = "damage", amount = "Damage", target = "all_enemies" },
+]
+
+[cards.COLOSSUS]
+source = "Colossus.OnPlay"
+effects = [
+  { op = "block", amount = "Block" },
+  { op = "apply_power", power = "COLOSSUS_POWER", amount = "Colossus", target = "self" },
+]
+
+[cards.CONFLAGRATION]
+source = "Conflagration.OnPlay"
+effects = [
+  { op = "damage", amount = "Damage", hits = "Repeat", target = "all_enemies" },
+]
+
+[cards.CORRUPTION]
+source = "Corruption.OnPlay"
+effects = [
+  { op = "apply_power", power = "CORRUPTION_POWER", amount = "Power", target = "self" },
+]
+
+[cards.CRUELTY]
+source = "Cruelty.OnPlay"
+effects = [
+  { op = "apply_power", power = "CRUELTY_POWER", amount = "CrueltyPower", target = "self" },
+]
+
+[cards.DARK_EMBRACE]
+source = "DarkEmbrace.OnPlay"
+effects = [
+  { op = "apply_power", power = "DARK_EMBRACE_POWER", amount = 1, target = "self" },
+]
+
+[cards.DEFEND_IRONCLAD]
+source = "DefendIronclad.OnPlay"
+effects = [
+  { op = "block", amount = "Block" },
+]
+
+[cards.DEMON_FORM]
+source = "DemonForm.OnPlay"
+effects = [
+  { op = "apply_power", power = "DEMON_FORM_POWER", amount = "StrengthPower", target = "self" },
+]
+
+[cards.FEEL_NO_PAIN]
+source = "FeelNoPain.OnPlay"
+effects = [
+  { op = "apply_power", power = "FEEL_NO_PAIN_POWER", amount = "Power", target = "self" },
+]
+
+[cards.FIGHT_ME]
+source = "FightMe.OnPlay"
+effects = [
+  { op = "damage", amount = "Damage", hits = "Repeat", target = "chosen" },
+  { op = "apply_power", power = "STRENGTH_POWER", amount = "StrengthPower", target = "self" },
+  { op = "apply_power", power = "STRENGTH_POWER", amount = "EnemyStrength", target = "chosen" },
+]
+
+[cards.FLAME_BARRIER]
+source = "FlameBarrier.OnPlay"
+effects = [
+  { op = "block", amount = "Block" },
+  { op = "apply_power", power = "FLAME_BARRIER_POWER", amount = "DamageBack", target = "self" },
+]
+
+[cards.FORGOTTEN_RITUAL]
+source = "ForgottenRitual.OnPlay"
+effects = [
+  { op = "gain_energy", amount = "Energy" },
+]
+
+[cards.HELLRAISER]
+source = "Hellraiser.OnPlay"
+effects = [
+  { op = "apply_power", power = "HELLRAISER_POWER", amount = 1, target = "self" },
+]
+
+[cards.HEMOKINESIS]
+source = "Hemokinesis.OnPlay"
+effects = [
+  { op = "lose_hp", amount = "HpLoss" },
+  { op = "damage", amount = "Damage", target = "chosen" },
+]
+
+[cards.IMPERVIOUS]
+source = "Impervious.OnPlay"
+effects = [
+  { op = "block", amount = "Block" },
+]
+
+[cards.INFLAME]
+source = "Inflame.OnPlay"
+effects = [
+  { op = "apply_power", power = "STRENGTH_POWER", amount = "StrengthPower", target = "self" },
+]
+
+[cards.IRON_WAVE]
+source = "IronWave.OnPlay"
+effects = [
+  { op = "block", amount = "Block" },
+  { op = "damage", amount = "Damage", target = "chosen" },
+]
+
+[cards.JUGGERNAUT]
+source = "Juggernaut.OnPlay"
+effects = [
+  { op = "apply_power", power = "JUGGERNAUT_POWER", amount = "JuggernautPower", target = "self" },
+]
+
+[cards.JUGGLING]
+source = "Juggling.OnPlay"
+effects = [
+  { op = "apply_power", power = "JUGGLING_POWER", amount = 1, target = "self" },
+]
+
+[cards.MANGLE]
+source = "Mangle.OnPlay"
+effects = [
+  { op = "damage", amount = "Damage", target = "chosen" },
+  { op = "apply_power", power = "MANGLE_POWER", amount = "StrengthLoss", target = "chosen" },
+]
+
+[cards.NOT_YET]
+source = "NotYet.OnPlay"
+effects = [
+  { op = "heal", amount = "Heal" },
+]
+
+[cards.OFFERING]
+source = "Offering.OnPlay"
+effects = [
+  { op = "lose_hp", amount = "HpLoss" },
+  { op = "gain_energy", amount = "Energy" },
+  { op = "draw", amount = "Cards" },
+]
+
+[cards.ONE_TWO_PUNCH]
+source = "OneTwoPunch.OnPlay"
+effects = [
+  { op = "apply_power", power = "ONE_TWO_PUNCH_POWER", amount = "Attacks", target = "self" },
+]
+
+[cards.POMMEL_STRIKE]
+source = "PommelStrike.OnPlay"
+effects = [
+  { op = "damage", amount = "Damage", target = "chosen" },
+  { op = "draw", amount = "Cards" },
+]
+
+[cards.PYRE]
+source = "Pyre.OnPlay"
+effects = [
+  { op = "apply_power", power = "PYRE_POWER", amount = "Energy", target = "self" },
+]
+
+[cards.RAGE]
+source = "Rage.OnPlay"
+effects = [
+  { op = "apply_power", power = "RAGE_POWER", amount = "Power", target = "self" },
+]
+
+[cards.RUPTURE]
+source = "Rupture.OnPlay"
+effects = [
+  { op = "apply_power", power = "RUPTURE_POWER", amount = "StrengthPower", target = "self" },
+]
+
+[cards.SETUP_STRIKE]
+source = "SetupStrike.OnPlay"
+effects = [
+  { op = "damage", amount = "Damage", target = "chosen" },
+  { op = "apply_power", power = "SETUP_STRIKE_POWER", amount = "StrengthPower", target = "self" },
+]
+
+[cards.SHRUG_IT_OFF]
+source = "ShrugItOff.OnPlay"
+effects = [
+  { op = "block", amount = "Block" },
+  { op = "draw", amount = "Cards" },
+]
+
+[cards.STAMPEDE]
+source = "Stampede.OnPlay"
+effects = [
+  { op = "apply_power", power = "STAMPEDE_POWER", amount = "Power", target = "self" },
+]
+
+[cards.STONE_ARMOR]
+source = "StoneArmor.OnPlay"
+effects = [
+  { op = "apply_power", power = "PLATING_POWER", amount = "PlatingPower", target = "self" },
+]
+
+[cards.STRIKE_IRONCLAD]
+source = "StrikeIronclad.OnPlay"
+effects = [
+  { op = "damage", amount = "Damage", target = "chosen" },
+]
+
+[cards.SWORD_BOOMERANG]
+source = "SwordBoomerang.OnPlay"
+effects = [
+  { op = "damage", amount = "Damage", hits = "Repeat", target = "random_enemy" },
+]
+
+[cards.TANK]
+source = "Tank.OnPlay"
+effects = [
+  { op = "apply_power", power = "TANK_POWER", amount = 1, target = "self" },
+]
+
+[cards.TAUNT]
+source = "Taunt.OnPlay"
+effects = [
+  { op = "block", amount = "Block" },
+  { op = "apply_power", power = "VULNERABLE_POWER", amount = "VulnerablePower", target = "chosen" },
+]
+
+[cards.THUNDERCLAP]
+source = "Thunderclap.OnPlay"
+effects = [
+  { op = "damage", amount = "Damage", target = "all_enemies" },
+  { op = "apply_power", power = "VULNERABLE_POWER", amount = "VulnerablePower", target = "all_enemies" },
+]
+
+[cards.TREMBLE]
+source = "Tremble.OnPlay"
+effects = [
+  { op = "apply_power", power = "VULNERABLE_POWER", amount = "VulnerablePower", target = "chosen" },
+]
+
+[cards.TWIN_STRIKE]
+source = "TwinStrike.OnPlay"
+effects = [
+  { op = "damage", amount = "Damage", hits = 2, target = "chosen" },
+]
+
+[cards.UNMOVABLE]
+source = "Unmovable.OnPlay"
+effects = [
+  { op = "apply_power", power = "UNMOVABLE_POWER", amount = 1, target = "self" },
+]
+
+[cards.UNRELENTING]
+source = "Unrelenting.OnPlay"
+effects = [
+  { op = "damage", amount = "Damage", target = "chosen" },
+  { op = "apply_power", power = "FREE_ATTACK_POWER", amount = 1, target = "self" },
+]
+
+[cards.UPPERCUT]
+source = "Uppercut.OnPlay"
+effects = [
+  { op = "damage", amount = "Damage", target = "chosen" },
+  { op = "apply_power", power = "WEAK_POWER", amount = "Power", target = "chosen" },
+  { op = "apply_power", power = "VULNERABLE_POWER", amount = "Power", target = "chosen" },
+]
+
+[cards.VICIOUS]
+source = "Vicious.OnPlay"
+effects = [
+  { op = "apply_power", power = "VICIOUS_POWER", amount = "Cards", target = "self" },
+]
+
+[cards.ANGER]
+source = "Anger.OnPlay"
+effects = [
+  { op = "damage", amount = "Damage", target = "chosen" },
+  { op = "clone_self_to_discard" },
+]
+
+[cards.ARMAMENTS]
+source = "Armaments.OnPlay"
+effects = [
+  { op = "block", amount = "Block" },
+  { op = "choose_from_hand", then = "upgrade" },
+]
+upgraded_effects = [
+  { op = "block", amount = "Block" },
+  { op = "upgrade_hand" },
+]
+
+[cards.ASHEN_STRIKE]
+source = "AshenStrike.OnPlay"
+effects = [
+  { op = "damage", amount = { calculated = "CalculatedDamage", multiplier = { of = "exhaust_pile_size" } }, target = "chosen" },
+]
+
+[cards.BODY_SLAM]
+source = "BodySlam.OnPlay"
+effects = [
+  { op = "damage", amount = { calculated = "CalculatedDamage", multiplier = { of = "player_block" } }, target = "chosen" },
+]
+
+[cards.BRAND]
+source = "Brand.OnPlay"
+effects = [
+  { op = "lose_hp", amount = "HpLoss" },
+  { op = "choose_from_hand", then = "exhaust" },
+  { op = "apply_power", power = "STRENGTH_POWER", amount = "StrengthPower", target = "self" },
+]
+
+[cards.BULLY]
+source = "Bully.OnPlay"
+effects = [
+  { op = "damage", amount = { calculated = "CalculatedDamage", multiplier = { of = "target_power", power = "VULNERABLE_POWER" } }, target = "chosen" },
+]
+
+[cards.BURNING_PACT]
+source = "BurningPact.OnPlay"
+effects = [
+  { op = "choose_from_hand", then = "exhaust" },
+  { op = "draw", amount = "Cards" },
+]
+
+[cards.CASCADE]
+source = "Cascade.OnPlay"
+effects = [
+  { op = "auto_play_from_draw", count = { read = { of = "x" } } },
+]
+upgraded_effects = [
+  { op = "auto_play_from_draw", count = { sum = [{ read = { of = "x" } }, 1] } },
+]
+
+[cards.CINDER]
+source = "Cinder.OnPlay"
+effects = [
+  { op = "damage", amount = "Damage", target = "chosen" },
+  { op = "exhaust_random_from_hand" },
+]
+
+[cards.CRIMSON_MANTLE]
+source = "CrimsonMantle.OnPlay"
+# Every play adds the card's stacks and one more point of the power's self-damage.
+effects = [
+  { op = "apply_power", power = "CRIMSON_MANTLE_POWER", amount = "CrimsonMantlePower", target = "self", increment_self_damage = true },
+]
+
+[cards.DEMONIC_SHIELD]
+source = "DemonicShield.OnPlay"
+# The block goes to the card's ally target, which is the player in a one-player fight.
+effects = [
+  { op = "lose_hp", amount = "HpLoss" },
+  { op = "block", amount = { calculated = "CalculatedBlock", multiplier = { of = "player_block" } } },
+]
+
+[cards.DISMANTLE]
+source = "Dismantle.OnPlay"
+effects = [
+  { op = "damage", amount = "Damage", hits = { when = { cond = "target_has_power", power = "VULNERABLE_POWER" }, then = 2, otherwise = 1 }, target = "chosen" },
+]
+
+[cards.DOMINATE]
+source = "Dominate.OnPlay"
+# OnPlay reads the target's Vulnerable after applying its own and does not use the
+# StrengthPerVulnerable var, so neither do we.
+effects = [
+  { op = "apply_power", power = "VULNERABLE_POWER", amount = "VulnerablePower", target = "chosen" },
+  { op = "apply_power", power = "STRENGTH_POWER", amount = { read = { of = "target_power", power = "VULNERABLE_POWER" } }, target = "self" },
+]
+
+[cards.DRUM_OF_BATTLE]
+source = "DrumOfBattle.OnPlay"
+# The Energy it gains when exhausted is `Combat::after_card_exhausted` (`AfterCardExhausted`).
+effects = [
+  { op = "draw", amount = "Cards" },
+]
+acknowledged_hooks = ["AfterCardExhausted"]
+
+[cards.EVIL_EYE]
+source = "EvilEye.OnPlay"
+# Two separate gains, not one doubled: each gain is its own event for powers (Juggernaut).
+effects = [
+  { op = "repeat", times = { when = { cond = "card_exhausted_this_turn" }, then = 2, otherwise = 1 }, ops = [
+    { op = "block", amount = "Block" },
+  ] },
+]
+
+[cards.EXPECT_A_FIGHT]
+source = "ExpectAFight.OnPlay"
+effects = [
+  { op = "block", amount = { calculated = "CalculatedBlock", multiplier = { of = "player_power", power = "STRENGTH_POWER", floor_zero = true } } },
+]
+
+[cards.FEED]
+source = "Feed.OnPlay"
+# ShouldOwnerDeathTriggerFatal is true for every power but Minion and Reattach (monster powers; Minion is modelled, Reattach belongs to a later act, TODO(4.7b2)).
+effects = [
+  { op = "damage", amount = "Damage", target = "chosen" },
+  { op = "if", when = { cond = "last_attack_killed" }, then = [
+    { op = "gain_max_hp", amount = "MaxHp" },
+  ] },
+]
+
+[cards.FIEND_FIRE]
+source = "FiendFire.OnPlay"
+effects = [
+  { op = "exhaust_hand", filter = "all" },
+  { op = "damage", amount = "Damage", hits = { read = { of = "exhausted_by_this_play" } }, target = "chosen" },
+]
+
+# A Token card, not in the Ironclad pool: Primal Force turns Attacks into it, so it must be playable.
+[cards.GIANT_ROCK]
+source = "GiantRock.OnPlay"
+effects = [
+  { op = "damage", amount = "Damage", target = "chosen" },
+]
+
+[cards.HAVOC]
+source = "Havoc.OnPlay"
+effects = [
+  { op = "auto_play_from_draw", count = 1, force_exhaust = true },
+]
+
+[cards.HEADBUTT]
+source = "Headbutt.OnPlay"
+effects = [
+  { op = "damage", amount = "Damage", target = "chosen" },
+  { op = "choose_from_discard_to_draw_top" },
+]
+
+[cards.HOWL_FROM_BEYOND]
+source = "HowlFromBeyond.OnPlay"
+# Played again from the exhaust pile at the end of the turn: `Combat::after_auto_post_play_phase`.
+effects = [
+  { op = "damage", amount = "Damage", target = "all_enemies" },
+]
+acknowledged_hooks = ["AfterAutoPostPlayPhaseEntered"]
+
+[cards.INFERNAL_BLADE]
+source = "InfernalBlade.OnPlay"
+# The upgrade only lowers the cost (OnUpgrade), so one program serves both levels.
+effects = [
+  { op = "generate_from_pool", count = 1, card_type = "Attack", distinct = true, free_this_turn = true },
+]
+
+[cards.INFERNO]
+source = "Inferno.OnPlay"
+effects = [
+  { op = "apply_power", power = "INFERNO_POWER", amount = "InfernoPower", target = "self", increment_self_damage = true },
+]
+
+[cards.MIDNIGHT]
+source = "Midnight.OnPlay"
+# Costs 1 less for every card exhausted (`card_hooks`: `AfterCardExhausted`, `AfterCardEnteredCombat`).
+effects = [
+  { op = "damage", amount = "Damage", target = "chosen" },
+]
+acknowledged_hooks = ["AfterCardEnteredCombat", "AfterCardExhausted"]
+
+[cards.MOLTEN_FIST]
+source = "MoltenFist.OnPlay"
+effects = [
+  { op = "damage", amount = "Damage", target = "chosen" },
+  { op = "if", when = { cond = "all", conds = [{ cond = "target_alive" }, { cond = "target_has_power", power = "VULNERABLE_POWER" }] }, then = [
+    { op = "apply_power", power = "VULNERABLE_POWER", amount = { read = { of = "target_power", power = "VULNERABLE_POWER" } }, target = "chosen" },
+  ] },
+]
+
+[cards.OUTRAGE]
+source = "Outrage.OnPlay"
+# One clone per living player; a one-player fight has one.
+effects = [
+  { op = "damage", amount = "Damage", target = "chosen" },
+  { op = "clone_self_to_discard" },
+]
+
+[cards.PACTS_END]
+source = "PactsEnd.OnPlay"
+effects = [
+  { op = "if", when = { cond = "at_least", left = { of = "exhaust_pile_size" }, right = "Cards" }, then = [
+    { op = "damage", amount = "Damage", target = "all_enemies" },
+  ] },
+]
+
+[cards.PERFECTED_STRIKE]
+source = "PerfectedStrike.OnPlay"
+effects = [
+  { op = "damage", amount = { calculated = "CalculatedDamage", multiplier = { of = "cards_with_tag_in_combat", tag = "Strike" } }, target = "chosen" },
+]
+
+[cards.PILLAGE]
+source = "Pillage.OnPlay"
+effects = [
+  { op = "damage", amount = "Damage", target = "chosen" },
+  { op = "draw_while_type", card_type = "Attack" },
+]
+
+[cards.PRIMAL_FORCE]
+source = "PrimalForce.OnPlay"
+effects = [
+  { op = "transform_hand", card_type = "Attack", into = "GIANT_ROCK" },
+]
+upgraded_effects = [
+  { op = "transform_hand", card_type = "Attack", into = "GIANT_ROCK", upgraded = true },
+]
+
+[cards.RAMPAGE]
+source = "Rampage.OnPlay"
+# AfterDowngraded adds the bonus back to a downgraded card; nothing downgrades a card yet (TODO(4.8)).
+acknowledged_hooks = ["AfterDowngraded"]
+effects = [
+  { op = "damage", amount = "Damage", target = "chosen" },
+  { op = "add_to_own_var", var = "Damage", amount = "Increase" },
+]
+
+[cards.SECOND_WIND]
+source = "SecondWind.OnPlay"
+effects = [
+  { op = "exhaust_hand", filter = "non_attack", each = [
+    { op = "block", amount = "Block" },
+  ] },
+]
+
+[cards.SPITE]
+source = "Spite.OnPlay"
+effects = [
+  { op = "damage", amount = "Damage", hits = { when = { cond = "lost_hp_this_turn" }, then = "Repeat", otherwise = 1 }, target = "chosen" },
+]
+
+[cards.STOKE]
+source = "Stoke.OnPlay"
+effects = [
+  { op = "exhaust_hand", filter = "all" },
+  { op = "generate_from_pool", count = { read = { of = "exhausted_by_this_play" } } },
+]
+upgraded_effects = [
+  { op = "exhaust_hand", filter = "all" },
+  { op = "generate_from_pool", count = { read = { of = "exhausted_by_this_play" } }, upgraded = true },
+]
+
+[cards.STOMP]
+source = "Stomp.OnPlay"
+# Costs 1 less this turn for every Attack played (`card_hooks`: `BeforeCardPlayed`,
+# `AfterCardEnteredCombat`).
+effects = [
+  { op = "damage", amount = "Damage", target = "all_enemies" },
+]
+acknowledged_hooks = ["AfterCardEnteredCombat", "BeforeCardPlayed"]
+
+[cards.TEAR_ASUNDER]
+source = "TearAsunder.OnPlay"
+# The `Repeat` var is not read by OnPlay; the hit count is CalculatedHits alone.
+effects = [
+  { op = "damage", amount = "Damage", hits = { calculated = "CalculatedHits", multiplier = { of = "one_plus_unblocked_hits_taken" } }, target = "chosen" },
+]
+
+[cards.THRASH]
+source = "Thrash.OnPlay"
+# The exhausted Attack's damage is run through the damage modifiers with no target, so Strength
+# and Weak change it and Vulnerable does not (`Hook.ModifyDamage(null, ...)`). It is added to the
+# base and stays for the fight. `AfterDowngraded` gives the bonus back to a downgraded card, which
+# nothing in the game does yet.
+effects = [
+  { op = "damage", amount = "Damage", hits = 2, target = "chosen" },
+  { op = "exhaust_random_attack_add_damage_to_self" },
+]
+acknowledged_hooks = ["AfterDowngraded"]
+
+[cards.TRUE_GRIT]
+source = "TrueGrit.OnPlay"
+effects = [
+  { op = "block", amount = "Block" },
+  { op = "exhaust_random_from_hand" },
+]
+upgraded_effects = [
+  { op = "block", amount = "Block" },
+  { op = "choose_from_hand", then = "exhaust" },
+]
+
+[cards.WHIRLWIND]
+source = "Whirlwind.OnPlay"
+effects = [
+  { op = "damage", amount = "Damage", hits = { read = { of = "x" } }, target = "all_enemies" },
+]

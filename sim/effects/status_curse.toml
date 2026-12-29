@@ -1,0 +1,43 @@
+# Card effects of the status and curse cards that can be played, shared by every character, read
+# from the decompiled classes of v0.111.1. Hooks other than `OnPlay` (turn end in hand, drawing,
+# `ShouldPlay`) are code in `src/combat/card_hooks.rs`; the entries list them in
+# `acknowledged_hooks`. Cards that only carry keywords (Wound, Dazed, the curses) need no entry,
+# because an Unplayable card never runs a program.
+
+verified_against = "v0.111.1"
+
+[cards]
+
+[cards.SLIMED]
+source = "Slimed.OnPlay"
+effects = [
+  { op = "draw", amount = "Cards" },
+]
+
+# `Debris.OnPlay` returns at once: the card is a one-energy Exhaust card that does nothing.
+[cards.DEBRIS]
+source = "Debris.OnPlay"
+effects = []
+
+# `SporeMind` overrides nothing: `CardModel.OnPlay` is empty, so the card only costs 1 and exhausts.
+[cards.SPORE_MIND]
+source = "CardModel.OnPlay (SporeMind does not override it)"
+effects = []
+
+# Beckon and Toxic override only `OnTurnEndInHand` besides the keywords; played, they do nothing.
+[cards.BECKON]
+source = "CardModel.OnPlay (Beckon does not override it)"
+effects = []
+acknowledged_hooks = ["HasTurnEndInHandEffect", "OnTurnEndInHand"]
+
+[cards.TOXIC]
+source = "CardModel.OnPlay (Toxic does not override it)"
+effects = []
+acknowledged_hooks = ["HasTurnEndInHandEffect", "OnTurnEndInHand"]
+
+# While in the hand it stops other cards from being played (`ShouldPlay`); played itself it does
+# nothing.
+[cards.ENTHRALLED]
+source = "CardModel.OnPlay (Enthralled does not override it)"
+effects = []
+acknowledged_hooks = ["ShouldPlay"]

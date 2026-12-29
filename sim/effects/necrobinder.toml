@@ -1,0 +1,16 @@
+# Card effects of the Necrobinder cards a live Ironclad run has met (an event or a relic hands a
+# card of another pool to any character), read from the decompiled classes of v0.111.1. Step 4.7
+# adds the rest of the character.
+
+verified_against = "v0.111.1"
+
+[cards]
+
+# `Friendship.OnPlay`: a Power card. Loses `StrengthPower` Strength (2, 1 upgraded), then gives
+# `Energy` stacks of `FriendshipPower`, whose `ModifyMaxEnergy` adds them to every turn's energy.
+[cards.FRIENDSHIP]
+source = "Friendship.OnPlay"
+effects = [
+  { op = "apply_power", power = "STRENGTH_POWER", amount = { negate = "StrengthPower" }, target = "self" },
+  { op = "apply_power", power = "FRIENDSHIP_POWER", amount = "Energy", target = "self" },
+]

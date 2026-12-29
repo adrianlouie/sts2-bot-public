@@ -1,0 +1,5 @@
+# Regent card effect programs, read by `replay::Dbs::load` (`CARD_EFFECT_FILES`).
+# Empty until step 4.7f, which models the Regent's mechanics and cards.
+verified_against = "v0.111.1"
+
+[cards]

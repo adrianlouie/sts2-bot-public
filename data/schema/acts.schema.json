@@ -1,0 +1,125 @@
+{
+ "$defs": {
+  "Act": {
+   "additionalProperties": false,
+   "description": "One act: which encounters it can roll, split as ``ActModel.All*Encounters`` splits them.",
+   "properties": {
+    "boss": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Boss",
+     "type": "array"
+    },
+    "boss_discovery_order": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Boss Discovery Order",
+     "type": "array"
+    },
+    "class_name": {
+     "title": "Class Name",
+     "type": "string"
+    },
+    "deprecated": {
+     "title": "Deprecated",
+     "type": "boolean"
+    },
+    "elite": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Elite",
+     "type": "array"
+    },
+    "id": {
+     "title": "Id",
+     "type": "string"
+    },
+    "number_of_weak_encounters": {
+     "title": "Number Of Weak Encounters",
+     "type": "integer"
+    },
+    "regular": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Regular",
+     "type": "array"
+    },
+    "weak": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Weak",
+     "type": "array"
+    }
+   },
+   "required": [
+    "id",
+    "class_name",
+    "deprecated",
+    "number_of_weak_encounters",
+    "weak",
+    "regular",
+    "elite",
+    "boss",
+    "boss_discovery_order"
+   ],
+   "title": "Act",
+   "type": "object"
+  },
+  "Source": {
+   "additionalProperties": false,
+   "description": "Where the data came from, so a stale file can be told apart from a fresh one.",
+   "properties": {
+    "extractor": {
+     "title": "Extractor",
+     "type": "string"
+    },
+    "sts2_sha256": {
+     "title": "Sts2 Sha256",
+     "type": "string"
+    }
+   },
+   "required": [
+    "sts2_sha256",
+    "extractor"
+   ],
+   "title": "Source",
+   "type": "object"
+  }
+ },
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "description": "``data/<version>/acts.json``.",
+ "properties": {
+  "acts": {
+   "items": {
+    "$ref": "#/$defs/Act"
+   },
+   "title": "Acts",
+   "type": "array"
+  },
+  "game_version": {
+   "title": "Game Version",
+   "type": "string"
+  },
+  "schema_version": {
+   "title": "Schema Version",
+   "type": "integer"
+  },
+  "source": {
+   "$ref": "#/$defs/Source"
+  }
+ },
+ "required": [
+  "schema_version",
+  "game_version",
+  "source",
+  "acts"
+ ],
+ "title": "ActsFile",
+ "type": "object"
+}

@@ -1,0 +1,79 @@
+{
+  "game_version": "v0.111.1",
+  "commit": "e9a39eb",
+  "character": "IRONCLAD",
+  "ascension": 0,
+  "seeds": [
+    500,
+    516
+  ],
+  "baseline": {
+    "name": "heuristic",
+    "runs": 17,
+    "failed_runs": 0,
+    "runs_won": 0,
+    "combats_won": 149,
+    "combats_entered": 165,
+    "wilson_95": [
+      0.8482920448461715,
+      0.9394285169111205
+    ],
+    "mean_floor": 14.117647058823529,
+    "floors": [
+      17,
+      13,
+      13,
+      28,
+      17,
+      5,
+      9,
+      17,
+      17,
+      9,
+      15,
+      17,
+      13,
+      15,
+      9,
+      17,
+      9
+    ],
+    "invalid_plays": 0,
+    "stale_plays": 6
+  },
+  "candidate": {
+    "name": "heuristic-3.2",
+    "runs": 17,
+    "failed_runs": 0,
+    "runs_won": 1,
+    "combats_won": 208,
+    "combats_entered": 224,
+    "wilson_95": [
+      0.8871322452636927,
+      0.9555584661779404
+    ],
+    "mean_floor": 23.235294117647058,
+    "floors": [
+      17,
+      17,
+      17,
+      17,
+      33,
+      8,
+      17,
+      13,
+      17,
+      33,
+      17,
+      31,
+      33,
+      17,
+      27,
+      33,
+      48
+    ],
+    "invalid_plays": 1,
+    "stale_plays": 21
+  },
+  "candidate_beats_baseline": false
+}

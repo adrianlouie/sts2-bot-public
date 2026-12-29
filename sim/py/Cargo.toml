@@ -1,0 +1,15 @@
+[package]
+name = "sts2_sim_py"
+version = "0.1.0"
+edition = "2024"
+description = "Python bindings for the STS2 combat simulator (plan step 4.6)"
+
+[lib]
+name = "sts2_sim"
+crate-type = ["cdylib"]
+
+[dependencies]
+sim_core = { package = "sts2_sim", path = ".." }
+pyo3 = { version = "0.30", features = ["extension-module", "abi3-py313"] }
+pythonize = "0.30"
+serde_json = "1"

@@ -1,0 +1,5 @@
+# Silent card effect programs, read by `replay::Dbs::load` (`CARD_EFFECT_FILES`).
+# Empty until step 4.7d, which models the Silent's mechanics and cards.
+verified_against = "v0.111.1"
+
+[cards]

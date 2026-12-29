@@ -1,0 +1,390 @@
+# Potion effects, read from the decompiled `OnUse` methods of v0.111.1. A potion's numbers are the
+# vars of `data/<version>/potions.json`. A potion gains block and damage with the `Unpowered`
+# props and no card source (`BlockVar(12, ValueProp.Unpowered)`), which `combat` applies to every
+# op a potion runs.
+
+verified_against = "v0.111.1"
+
+[potions]
+
+# `BlockPotion.OnUse`: `CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, null)`.
+[potions.BLOCK_POTION]
+source = "BlockPotion.OnUse"
+effects = [
+  { op = "block", amount = "Block" },
+]
+
+# `BloodPotion.OnUse`: `CreatureCmd.Heal(target, MaxHp * HealPercent / 100)`.
+[potions.BLOOD_POTION]
+source = "BloodPotion.OnUse"
+effects = [
+  { op = "heal_percent_max_hp", percent = "HealPercent" },
+]
+
+# `CureAll.OnUse`: energy, then cards.
+[potions.CURE_ALL]
+source = "CureAll.OnUse"
+effects = [
+  { op = "gain_energy", amount = "Energy" },
+  { op = "draw", amount = "Cards" },
+]
+
+[potions.DEXTERITY_POTION]
+source = "DexterityPotion.OnUse"
+effects = [
+  { op = "apply_power", power = "DEXTERITY_POWER", amount = "DexterityPower", target = "self" },
+]
+
+[potions.ENERGY_POTION]
+source = "EnergyPotion.OnUse"
+effects = [
+  { op = "gain_energy", amount = "Energy" },
+]
+
+# `FlexPotion.OnUse` applies `FlexPotionPower`, which is that Strength for one turn.
+[potions.FLEX_POTION]
+source = "FlexPotion.OnUse"
+effects = [
+  { op = "apply_power", power = "FLEX_POTION_POWER", amount = "StrengthPower", target = "self" },
+]
+
+# `Fortifier.OnUse`: `GainBlock(target, target.Block * 2, Unpowered)`, so block triples.
+[potions.FORTIFIER]
+source = "Fortifier.OnUse"
+effects = [
+  { op = "block", amount = { sum = [ { read = { of = "player_block" } }, { read = { of = "player_block" } } ] } },
+]
+
+[potions.FRUIT_JUICE]
+source = "FruitJuice.OnUse"
+effects = [
+  { op = "gain_max_hp", amount = "MaxHp" },
+]
+
+[potions.FYSH_OIL]
+source = "FyshOil.OnUse"
+effects = [
+  { op = "apply_power", power = "STRENGTH_POWER", amount = "StrengthPower", target = "self" },
+  { op = "apply_power", power = "DEXTERITY_POWER", amount = "DexterityPower", target = "self" },
+]
+
+[potions.STRENGTH_POTION]
+source = "StrengthPotion.OnUse"
+effects = [
+  { op = "apply_power", power = "STRENGTH_POWER", amount = "StrengthPower", target = "self" },
+]
+
+[potions.SWIFT_POTION]
+source = "SwiftPotion.OnUse"
+effects = [
+  { op = "draw", amount = "Cards" },
+]
+
+[potions.HEART_OF_IRON]
+source = "HeartOfIron.OnUse"
+effects = [
+  { op = "apply_power", power = "PLATING_POWER", amount = "PlatingPower", target = "self" },
+]
+
+# `SpeedPotion.OnUse` applies `SpeedPotionPower`, which is that Dexterity for one turn.
+[potions.SPEED_POTION]
+source = "SpeedPotion.OnUse"
+effects = [
+  { op = "apply_power", power = "SPEED_POTION_POWER", amount = "DexterityPower", target = "self" },
+]
+
+[potions.BLESSING_OF_THE_FORGE]
+source = "BlessingOfTheForge.OnUse"
+effects = [
+  { op = "upgrade_hand" },
+]
+
+# Fire Potion, Potion-Shaped Rock and Explosive Ampoule deal `Unpowered` damage with no card
+# source, so Strength and Vulnerable do not change it (`ValuePropExtensions.IsPoweredAttack`).
+[potions.FIRE_POTION]
+source = "FirePotion.OnUse"
+effects = [
+  { op = "damage", amount = "Damage", target = "chosen" },
+]
+
+[potions.POTION_SHAPED_ROCK]
+source = "PotionShapedRock.OnUse"
+effects = [
+  { op = "damage", amount = "Damage", target = "chosen" },
+]
+
+[potions.EXPLOSIVE_AMPOULE]
+source = "ExplosiveAmpoule.OnUse"
+effects = [
+  { op = "damage", amount = "Damage", target = "all_enemies" },
+]
+
+[potions.VULNERABLE_POTION]
+source = "VulnerablePotion.OnUse"
+effects = [
+  { op = "apply_power", power = "VULNERABLE_POWER", amount = "VulnerablePower", target = "chosen" },
+]
+
+[potions.WEAK_POTION]
+source = "WeakPotion.OnUse"
+effects = [
+  { op = "apply_power", power = "WEAK_POWER", amount = "WeakPower", target = "chosen" },
+]
+
+# `PotionOfBinding.OnUse` swaps the two vars (Weak takes `VulnerablePower`'s amount and the other
+# way round); both are 1, so it changes nothing, but a patch that retunes one would show here.
+[potions.POTION_OF_BINDING]
+source = "PotionOfBinding.OnUse"
+effects = [
+  { op = "apply_power", power = "WEAK_POWER", amount = "VulnerablePower", target = "all_enemies" },
+  { op = "apply_power", power = "VULNERABLE_POWER", amount = "WeakPower", target = "all_enemies" },
+]
+
+# `ShacklingPotionPower` is Strength for one turn, negative, on every enemy.
+[potions.SHACKLING_POTION]
+source = "ShacklingPotion.OnUse"
+effects = [
+  { op = "apply_power", power = "SHACKLING_POTION_POWER", amount = "StrengthPower", target = "all_enemies" },
+]
+
+# ---- 4.3d4b: potions that apply a power the sim now models ----
+
+# `MazalethsGift.OnUse`: `RitualPower` for the target (the player).
+[potions.MAZALETHS_GIFT]
+source = "MazalethsGift.OnUse"
+effects = [
+  { op = "apply_power", power = "RITUAL_POWER", amount = "RitualPower", target = "self" },
+]
+
+[potions.REGEN_POTION]
+source = "RegenPotion.OnUse"
+effects = [
+  { op = "apply_power", power = "REGEN_POWER", amount = "RegenPower", target = "self" },
+]
+
+# `Clarity.OnUse` draws first, then applies the power.
+[potions.CLARITY]
+source = "Clarity.OnUse"
+effects = [
+  { op = "draw", amount = "Cards" },
+  { op = "apply_power", power = "CLARITY_POWER", amount = "ClarityPower", target = "self" },
+]
+
+# `RadiantTincture.OnUse`: energy, then `RadiancePower`.
+[potions.RADIANT_TINCTURE]
+source = "RadiantTincture.OnUse"
+effects = [
+  { op = "gain_energy", amount = "Energy" },
+  { op = "apply_power", power = "RADIANCE_POWER", amount = "RadiancePower", target = "self" },
+]
+
+# `StableSerum.OnUse` applies `RetainHandPower` for `RepeatVar` (2) turns.
+[potions.STABLE_SERUM]
+source = "StableSerum.OnUse"
+effects = [
+  { op = "apply_power", power = "RETAIN_HAND_POWER", amount = "Repeat", target = "self" },
+]
+
+# `ShipInABottle.OnUse`: unpowered block now, and `BlockNextTurnPower` with the same amount.
+[potions.SHIP_IN_A_BOTTLE]
+source = "ShipInABottle.OnUse"
+effects = [
+  { op = "block", amount = "Block" },
+  { op = "apply_power", power = "BLOCK_NEXT_TURN_POWER", amount = "Block", target = "self" },
+]
+
+# `LiquidBronze.OnUse`: `ThornsPower` for the player.
+[potions.LIQUID_BRONZE]
+source = "LiquidBronze.OnUse"
+effects = [
+  { op = "apply_power", power = "THORNS_POWER", amount = "ThornsPower", target = "self" },
+]
+
+[potions.LUCKY_TONIC]
+source = "LuckyTonic.OnUse"
+effects = [
+  { op = "apply_power", power = "BUFFER_POWER", amount = "BufferPower", target = "self" },
+]
+
+# `BeetleJuice.OnUse` applies `ShrinkPower` for `RepeatVar` (4) turns to the chosen enemy; the
+# 30% is the power's own `DamageDecrease`.
+[potions.BEETLE_JUICE]
+source = "BeetleJuice.OnUse"
+effects = [
+  { op = "apply_power", power = "SHRINK_POWER", amount = "Repeat", target = "chosen" },
+]
+
+# `PowderedDemise.OnUse` applies `DemisePower` with the potion's `Demise` var (9).
+[potions.POWDERED_DEMISE]
+source = "PowderedDemise.OnUse"
+effects = [
+  { op = "apply_power", power = "DEMISE_POWER", amount = "Demise", target = "chosen" },
+]
+
+# `Duplicator.OnUse` applies `DuplicationPower` 1, a literal in the class. Since v0.107.1 the
+# target is `AnyPlayer` (it was `Self`), and the power goes to the target.
+[potions.DUPLICATOR]
+source = "Duplicator.OnUse"
+effects = [
+  { op = "apply_power", power = "DUPLICATION_POWER", amount = 1, target = "self" },
+]
+
+[potions.GIGANTIFICATION_POTION]
+source = "GigantificationPotion.OnUse"
+effects = [
+  { op = "apply_power", power = "GIGANTIFICATION_POWER", amount = "GigantificationPower", target = "self" },
+]
+
+# `GlowwaterPotion.OnUse`: exhausts a snapshot of the hand, then draws `Cards` (10).
+[potions.GLOWWATER_POTION]
+source = "GlowwaterPotion.OnUse"
+effects = [
+  { op = "exhaust_hand", filter = "all" },
+  { op = "draw", amount = "Cards" },
+]
+
+# `DistilledChaos.OnUse`: `AutoPlayFromDrawPile(Repeat, Top, forceExhaust: false)`.
+[potions.DISTILLED_CHAOS]
+source = "DistilledChaos.OnUse"
+effects = [
+  { op = "auto_play_from_draw", count = "Repeat" },
+]
+
+# `OrobicAcid.OnUse`: one distinct Attack, Skill and Power, rolled in that order on the
+# `combat_card_generation` stream and added to the hand together, all free this turn. No listener
+# rolls that stream between the rolls, so one `generate_from_pool` per type gives the same cards.
+[potions.OROBIC_ACID]
+source = "OrobicAcid.OnUse"
+effects = [
+  { op = "generate_from_pool", count = 1, card_type = "Attack", distinct = true, free_this_turn = true },
+  { op = "generate_from_pool", count = 1, card_type = "Skill", distinct = true, free_this_turn = true },
+  { op = "generate_from_pool", count = 1, card_type = "Power", distinct = true, free_this_turn = true },
+]
+
+# `AttackPotion.OnUse`, `SkillPotion.OnUse`, `PowerPotion.OnUse`: three distinct cards of that type
+# from the character's pool (`GetDistinctForCombat(.., 3, CombatCardGeneration)`), then
+# `FromChooseACardScreen(canSkip: true)`, `SetToFreeThisTurn` and `AddGeneratedCardToCombat`. The
+# 3 is a literal in the classes.
+[potions.ATTACK_POTION]
+source = "AttackPotion.OnUse"
+effects = [
+  { op = "choose_generated_card", pool = "character", card_type = "Attack", count = 3 },
+]
+
+[potions.SKILL_POTION]
+source = "SkillPotion.OnUse"
+effects = [
+  { op = "choose_generated_card", pool = "character", card_type = "Skill", count = 3 },
+]
+
+[potions.POWER_POTION]
+source = "PowerPotion.OnUse"
+effects = [
+  { op = "choose_generated_card", pool = "character", card_type = "Power", count = 3 },
+]
+
+# `ColorlessPotion.OnUse`: the same over `ColorlessCardPool`, of every type.
+[potions.COLORLESS_POTION]
+source = "ColorlessPotion.OnUse"
+effects = [
+  { op = "choose_generated_card", pool = "colorless", count = 3 },
+]
+
+# `LiquidMemories.OnUse`: `FromCombatPile(Discard, 1)`, `SetToFreeThisTurn`, `CardPileCmd.Add(Hand)`.
+[potions.LIQUID_MEMORIES]
+source = "LiquidMemories.OnUse"
+effects = [
+  { op = "choose_from_pile", pile = "discard_free" },
+]
+
+# `DropletOfPrecognition.OnUse`: `FromCombatPile(Draw, 1)` then `CardPileCmd.Add(Hand)`, no cost
+# change.
+[potions.DROPLET_OF_PRECOGNITION]
+source = "DropletOfPrecognition.OnUse"
+effects = [
+  { op = "choose_from_pile", pile = "draw" },
+]
+
+# `TouchOfInsanity.OnUse`: `FromHand(1, CostsEnergyOrStars)` then `SetToFreeThisCombat`.
+[potions.TOUCH_OF_INSANITY]
+source = "TouchOfInsanity.OnUse"
+effects = [
+  { op = "choose_from_hand", then = "free_this_combat" },
+]
+
+# `Ashwater.OnUse`: `FromHand(0, int.MaxValue)` then `CardCmd.Exhaust` on each.
+[potions.ASHWATER]
+source = "Ashwater.OnUse"
+effects = [
+  { op = "choose_any_from_hand", then = "exhaust" },
+]
+
+# `GamblersBrew.OnUse`: `FromHandForDiscard(0, int.MaxValue)` then `DiscardAndDraw(list, Count)`.
+[potions.GAMBLERS_BREW]
+source = "GamblersBrew.OnUse"
+effects = [
+  { op = "choose_any_from_hand", then = "discard_and_draw" },
+]
+
+# `BottledPotential.OnUse`: the hand goes to the bottom of the draw pile, `Shuffle` mixes in the
+# discard pile (even when the draw pile was not empty), then `Draw(Cards)` (5).
+[potions.BOTTLED_POTENTIAL]
+source = "BottledPotential.OnUse"
+effects = [
+  { op = "hand_to_draw_bottom" },
+  { op = "shuffle" },
+  { op = "draw", amount = "Cards" },
+]
+
+# `SneckoOil.OnUse`: `Draw(Cards)` (7), then every hand card that is not X and has a cost of 0 or
+# more gets `CombatEnergyCosts.NextInt(4)` until played or the turn ends.
+[potions.SNECKO_OIL]
+source = "SneckoOil.OnUse"
+effects = [
+  { op = "draw", amount = "Cards" },
+  { op = "randomize_hand_costs" },
+]
+
+# `SoldiersStew.OnUse`: `BaseReplayCount++` on every card of `PlayerCombatState.AllCards` with the
+# Strike tag.
+[potions.SOLDIERS_STEW]
+source = "SoldiersStew.OnUse"
+effects = [
+  { op = "add_replay_to_tagged", tag = "Strike" },
+]
+
+# `EntropicBrew.OnUse`: while a slot is open, `CreateRandomPotionOutOfCombat` and `TryToProcure`.
+[potions.ENTROPIC_BREW]
+source = "EntropicBrew.OnUse"
+effects = [
+  { op = "fill_belt_with_random_potions" },
+]
+
+# `FoulPotion.OnUse`, in combat: `CreatureCmd.Damage` on every creature that is not a pet, which is
+# the player first and then the enemies (`CombatState.Creatures`), `Unpowered`, no card source. The
+# merchant branch (100 gold) is out of combat and belongs to 6.2.
+[potions.FOUL_POTION]
+source = "FoulPotion.OnUse"
+acknowledged_hooks = ["PassesCustomUsabilityCheck"]
+effects = [
+  { op = "damage", amount = "Damage", target = "all_creatures" },
+]
+
+# `Ambergris.OnUse`: heal `MaxHp * HealPercent / 100`, then in combat `AmbergrisPower` 1, which asks
+# for an extra turn (`AmbergrisPower.ShouldTakeExtraTurn`).
+[potions.AMBERGRIS]
+source = "Ambergris.OnUse"
+effects = [
+  { op = "heal_percent_max_hp", percent = "HealPercent" },
+  { op = "apply_power", power = "AMBERGRIS_POWER", amount = 1, target = "self" },
+]
+
+# `FairyInABottle.OnUse` heals `Math.Max(MaxHp * 0.3m, 1m)`; the game calls it from
+# `AfterPreventingDeath`, never from a `UsePotionAction` (`Combat::resolve_death`). The 0.3 is a
+# literal in the class, not a var.
+[potions.FAIRY_IN_A_BOTTLE]
+source = "FairyInABottle.OnUse"
+acknowledged_hooks = ["ShouldDie", "AfterPreventingDeath"]
+effects = [
+  { op = "heal_percent_max_hp", percent = 30, at_least_one = true },
+]

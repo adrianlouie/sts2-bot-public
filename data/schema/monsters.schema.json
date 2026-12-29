@@ -1,0 +1,586 @@
+{
+ "$defs": {
+  "ConditionalBranch": {
+   "additionalProperties": false,
+   "description": "One entry of a ``ConditionalBranchState``.",
+   "properties": {
+    "condition": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/LambdaRef"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "to": {
+     "title": "To",
+     "type": "string"
+    }
+   },
+   "required": [
+    "to",
+    "condition"
+   ],
+   "title": "ConditionalBranch",
+   "type": "object"
+  },
+  "ConditionalNode": {
+   "additionalProperties": false,
+   "description": "A ``ConditionalBranchState``: the first branch whose condition is true wins, in order.",
+   "properties": {
+    "branches": {
+     "items": {
+      "$ref": "#/$defs/ConditionalBranch"
+     },
+     "title": "Branches",
+     "type": "array"
+    },
+    "id": {
+     "title": "Id",
+     "type": "string"
+    },
+    "kind": {
+     "const": "conditional",
+     "title": "Kind",
+     "type": "string"
+    }
+   },
+   "required": [
+    "kind",
+    "id",
+    "branches"
+   ],
+   "title": "ConditionalNode",
+   "type": "object"
+  },
+  "HpRange": {
+   "additionalProperties": false,
+   "description": "``MinInitialHp`` and ``MaxInitialHp``.",
+   "properties": {
+    "max": {
+     "title": "Max",
+     "type": "integer"
+    },
+    "min": {
+     "title": "Min",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "min",
+    "max"
+   ],
+   "title": "HpRange",
+   "type": "object"
+  },
+  "Intent": {
+   "additionalProperties": false,
+   "description": "One ``AbstractIntent`` of a move, at one Ascension.",
+   "properties": {
+    "card_count": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Card Count"
+    },
+    "class_name": {
+     "title": "Class Name",
+     "type": "string"
+    },
+    "computed": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Computed",
+     "type": "array"
+    },
+    "damage": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Damage"
+    },
+    "repeats": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Repeats"
+    },
+    "type": {
+     "enum": [
+      "Attack",
+      "Buff",
+      "Debuff",
+      "DebuffStrong",
+      "Defend",
+      "Escape",
+      "Heal",
+      "Hidden",
+      "Summon",
+      "Sleep",
+      "Stun",
+      "StatusCard",
+      "CardDebuff",
+      "DeathBlow",
+      "Unknown"
+     ],
+     "title": "Type",
+     "type": "string"
+    }
+   },
+   "required": [
+    "type",
+    "class_name",
+    "damage",
+    "repeats",
+    "card_count",
+    "computed"
+   ],
+   "title": "Intent",
+   "type": "object"
+  },
+  "LambdaRef": {
+   "additionalProperties": false,
+   "description": "A C# lambda or method we cannot run: what its IL touches, not what it means.",
+   "properties": {
+    "literals": {
+     "items": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "integer"
+       },
+       {
+        "type": "number"
+       }
+      ]
+     },
+     "title": "Literals",
+     "type": "array"
+    },
+    "method": {
+     "title": "Method",
+     "type": "string"
+    },
+    "reads": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Reads",
+     "type": "array"
+    }
+   },
+   "required": [
+    "method",
+    "reads",
+    "literals"
+   ],
+   "title": "LambdaRef",
+   "type": "object"
+  },
+  "Monster": {
+   "additionalProperties": false,
+   "description": "One monster as the game defines it.",
+   "properties": {
+    "class_name": {
+     "title": "Class Name",
+     "type": "string"
+    },
+    "consts": {
+     "additionalProperties": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "number"
+       }
+      ]
+     },
+     "title": "Consts",
+     "type": "object"
+    },
+    "graph": {
+     "$ref": "#/$defs/MoveGraph"
+    },
+    "id": {
+     "title": "Id",
+     "type": "string"
+    },
+    "in_act_pool": {
+     "title": "In Act Pool",
+     "type": "boolean"
+    },
+    "overrides": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Overrides",
+     "type": "array"
+    },
+    "text": {
+     "$ref": "#/$defs/MonsterText"
+    },
+    "variants": {
+     "items": {
+      "$ref": "#/$defs/MonsterVariant"
+     },
+     "minItems": 1,
+     "title": "Variants",
+     "type": "array"
+    }
+   },
+   "required": [
+    "id",
+    "class_name",
+    "in_act_pool",
+    "graph",
+    "variants",
+    "overrides",
+    "consts",
+    "text"
+   ],
+   "title": "Monster",
+   "type": "object"
+  },
+  "MonsterText": {
+   "additionalProperties": false,
+   "description": "Display name from the ``monsters`` table; summons and test monsters may have none.",
+   "properties": {
+    "name": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Name"
+    },
+    "name_key": {
+     "title": "Name Key",
+     "type": "string"
+    }
+   },
+   "required": [
+    "name",
+    "name_key"
+   ],
+   "title": "MonsterText",
+   "type": "object"
+  },
+  "MonsterVariant": {
+   "additionalProperties": false,
+   "description": "Values from ``min_ascension`` up to the next variant's.",
+   "properties": {
+    "hp": {
+     "$ref": "#/$defs/HpRange"
+    },
+    "intents": {
+     "additionalProperties": {
+      "items": {
+       "$ref": "#/$defs/Intent"
+      },
+      "type": "array"
+     },
+     "title": "Intents",
+     "type": "object"
+    },
+    "min_ascension": {
+     "title": "Min Ascension",
+     "type": "integer"
+    },
+    "numbers": {
+     "additionalProperties": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "number"
+       }
+      ]
+     },
+     "title": "Numbers",
+     "type": "object"
+    }
+   },
+   "required": [
+    "min_ascension",
+    "hp",
+    "numbers",
+    "intents"
+   ],
+   "title": "MonsterVariant",
+   "type": "object"
+  },
+  "MoveGraph": {
+   "additionalProperties": false,
+   "description": "A monster's ``MonsterMoveStateMachine``, the same at every Ascension.",
+   "properties": {
+    "initial": {
+     "title": "Initial",
+     "type": "string"
+    },
+    "states": {
+     "items": {
+      "discriminator": {
+       "mapping": {
+        "conditional": "#/$defs/ConditionalNode",
+        "move": "#/$defs/MoveNode",
+        "random": "#/$defs/RandomNode"
+       },
+       "propertyName": "kind"
+      },
+      "oneOf": [
+       {
+        "$ref": "#/$defs/MoveNode"
+       },
+       {
+        "$ref": "#/$defs/RandomNode"
+       },
+       {
+        "$ref": "#/$defs/ConditionalNode"
+       }
+      ]
+     },
+     "title": "States",
+     "type": "array"
+    }
+   },
+   "required": [
+    "initial",
+    "states"
+   ],
+   "title": "MoveGraph",
+   "type": "object"
+  },
+  "MoveNode": {
+   "additionalProperties": false,
+   "description": "A ``MoveState``: a move the monster performs.",
+   "properties": {
+    "effect": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/LambdaRef"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "follow_up": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Follow Up"
+    },
+    "id": {
+     "title": "Id",
+     "type": "string"
+    },
+    "kind": {
+     "const": "move",
+     "title": "Kind",
+     "type": "string"
+    },
+    "must_perform_once": {
+     "title": "Must Perform Once",
+     "type": "boolean"
+    },
+    "title": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Title"
+    }
+   },
+   "required": [
+    "kind",
+    "id",
+    "title",
+    "follow_up",
+    "must_perform_once",
+    "effect"
+   ],
+   "title": "MoveNode",
+   "type": "object"
+  },
+  "RandomBranch": {
+   "additionalProperties": false,
+   "description": "One weighted choice of a ``RandomBranchState`` (RandomBranchState.AddBranch).",
+   "properties": {
+    "cooldown": {
+     "title": "Cooldown",
+     "type": "integer"
+    },
+    "max_times": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Max Times"
+    },
+    "repeat": {
+     "enum": [
+      "CanRepeatForever",
+      "CanRepeatXTimes",
+      "CannotRepeat",
+      "UseOnlyOnce"
+     ],
+     "title": "Repeat",
+     "type": "string"
+    },
+    "to": {
+     "title": "To",
+     "type": "string"
+    },
+    "weight": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Weight"
+    },
+    "weight_lambda": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/LambdaRef"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "to",
+    "weight",
+    "weight_lambda",
+    "repeat",
+    "max_times",
+    "cooldown"
+   ],
+   "title": "RandomBranch",
+   "type": "object"
+  },
+  "RandomNode": {
+   "additionalProperties": false,
+   "description": "A ``RandomBranchState``: picks the next move by weight.",
+   "properties": {
+    "branches": {
+     "items": {
+      "$ref": "#/$defs/RandomBranch"
+     },
+     "title": "Branches",
+     "type": "array"
+    },
+    "id": {
+     "title": "Id",
+     "type": "string"
+    },
+    "kind": {
+     "const": "random",
+     "title": "Kind",
+     "type": "string"
+    }
+   },
+   "required": [
+    "kind",
+    "id",
+    "branches"
+   ],
+   "title": "RandomNode",
+   "type": "object"
+  },
+  "Source": {
+   "additionalProperties": false,
+   "description": "Where the data came from, so a stale file can be told apart from a fresh one.",
+   "properties": {
+    "extractor": {
+     "title": "Extractor",
+     "type": "string"
+    },
+    "sts2_sha256": {
+     "title": "Sts2 Sha256",
+     "type": "string"
+    }
+   },
+   "required": [
+    "sts2_sha256",
+    "extractor"
+   ],
+   "title": "Source",
+   "type": "object"
+  }
+ },
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "description": "``data/<version>/monsters.json``.",
+ "properties": {
+  "game_version": {
+   "title": "Game Version",
+   "type": "string"
+  },
+  "monsters": {
+   "items": {
+    "$ref": "#/$defs/Monster"
+   },
+   "title": "Monsters",
+   "type": "array"
+  },
+  "schema_version": {
+   "title": "Schema Version",
+   "type": "integer"
+  },
+  "source": {
+   "$ref": "#/$defs/Source"
+  }
+ },
+ "required": [
+  "schema_version",
+  "game_version",
+  "source",
+  "monsters"
+ ],
+ "title": "MonstersFile",
+ "type": "object"
+}

@@ -1,0 +1,227 @@
+{
+ "$defs": {
+  "Enchantment": {
+   "additionalProperties": false,
+   "description": "One enchantment as the game defines it (every concrete ``EnchantmentModel``, minus mocks).",
+   "properties": {
+    "class_name": {
+     "title": "Class Name",
+     "type": "string"
+    },
+    "consts": {
+     "additionalProperties": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "number"
+       }
+      ]
+     },
+     "title": "Consts",
+     "type": "object"
+    },
+    "deprecated": {
+     "title": "Deprecated",
+     "type": "boolean"
+    },
+    "id": {
+     "title": "Id",
+     "type": "string"
+    },
+    "overrides": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Overrides",
+     "type": "array"
+    },
+    "text": {
+     "$ref": "#/$defs/EnchantmentText"
+    },
+    "vars": {
+     "items": {
+      "$ref": "#/$defs/Var"
+     },
+     "title": "Vars",
+     "type": "array"
+    }
+   },
+   "required": [
+    "id",
+    "class_name",
+    "vars",
+    "overrides",
+    "consts",
+    "deprecated",
+    "text"
+   ],
+   "title": "Enchantment",
+   "type": "object"
+  },
+  "EnchantmentText": {
+   "additionalProperties": false,
+   "description": "Rules text from the ``enchantments`` table.",
+   "properties": {
+    "description": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Description"
+    },
+    "description_key": {
+     "title": "Description Key",
+     "type": "string"
+    },
+    "extra_card_text": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Extra Card Text"
+    },
+    "title": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Title"
+    },
+    "title_key": {
+     "title": "Title Key",
+     "type": "string"
+    }
+   },
+   "required": [
+    "title",
+    "description",
+    "extra_card_text",
+    "title_key",
+    "description_key"
+   ],
+   "title": "EnchantmentText",
+   "type": "object"
+  },
+  "Source": {
+   "additionalProperties": false,
+   "description": "Where the data came from, so a stale file can be told apart from a fresh one.",
+   "properties": {
+    "extractor": {
+     "title": "Extractor",
+     "type": "string"
+    },
+    "sts2_sha256": {
+     "title": "Sts2 Sha256",
+     "type": "string"
+    }
+   },
+   "required": [
+    "sts2_sha256",
+    "extractor"
+   ],
+   "title": "Source",
+   "type": "object"
+  },
+  "Var": {
+   "additionalProperties": false,
+   "description": "One ``DynamicVar``: a named number a card or relic uses (damage, block, a power amount).",
+   "properties": {
+    "base": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "number"
+      }
+     ],
+     "title": "Base"
+    },
+    "kind": {
+     "title": "Kind",
+     "type": "string"
+    },
+    "name": {
+     "title": "Name",
+     "type": "string"
+    },
+    "power": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Power"
+    },
+    "text": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Text"
+    }
+   },
+   "required": [
+    "name",
+    "kind",
+    "base"
+   ],
+   "title": "Var",
+   "type": "object"
+  }
+ },
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "description": "``data/<version>/enchantments.json``.",
+ "properties": {
+  "enchantments": {
+   "items": {
+    "$ref": "#/$defs/Enchantment"
+   },
+   "title": "Enchantments",
+   "type": "array"
+  },
+  "game_version": {
+   "title": "Game Version",
+   "type": "string"
+  },
+  "schema_version": {
+   "title": "Schema Version",
+   "type": "integer"
+  },
+  "source": {
+   "$ref": "#/$defs/Source"
+  }
+ },
+ "required": [
+  "schema_version",
+  "game_version",
+  "source",
+  "enchantments"
+ ],
+ "title": "EnchantmentsFile",
+ "type": "object"
+}

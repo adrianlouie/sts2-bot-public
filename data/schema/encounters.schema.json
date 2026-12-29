@@ -1,0 +1,286 @@
+{
+ "$defs": {
+  "Encounter": {
+   "additionalProperties": false,
+   "description": "One encounter as the game defines it (every concrete ``EncounterModel``).",
+   "properties": {
+    "class_name": {
+     "title": "Class Name",
+     "type": "string"
+    },
+    "consts": {
+     "additionalProperties": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "number"
+       }
+      ]
+     },
+     "title": "Consts",
+     "type": "object"
+    },
+    "gives_rewards": {
+     "title": "Gives Rewards",
+     "type": "boolean"
+    },
+    "gold": {
+     "items": {
+      "$ref": "#/$defs/GoldVariant"
+     },
+     "minItems": 1,
+     "title": "Gold",
+     "type": "array"
+    },
+    "id": {
+     "title": "Id",
+     "type": "string"
+    },
+    "in_act_pool": {
+     "title": "In Act Pool",
+     "type": "boolean"
+    },
+    "is_weak": {
+     "title": "Is Weak",
+     "type": "boolean"
+    },
+    "lineups": {
+     "anyOf": [
+      {
+       "items": {
+        "$ref": "#/$defs/Lineup"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Lineups"
+    },
+    "overrides": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Overrides",
+     "type": "array"
+    },
+    "possible_monsters": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Possible Monsters",
+     "type": "array"
+    },
+    "room_type": {
+     "enum": [
+      "Unassigned",
+      "Monster",
+      "Elite",
+      "Boss",
+      "Treasure",
+      "Shop",
+      "Event",
+      "RestSite",
+      "Map"
+     ],
+     "title": "Room Type",
+     "type": "string"
+    },
+    "slots": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Slots",
+     "type": "array"
+    },
+    "tags": {
+     "items": {
+      "enum": [
+       "None",
+       "Burrower",
+       "Chomper",
+       "Nibbit",
+       "Shrinker",
+       "Slimes",
+       "Thieves",
+       "Workers",
+       "Crawler",
+       "Mushroom",
+       "Knights",
+       "Scrolls",
+       "Seapunk",
+       "Slugs",
+       "Exoskeletons",
+       "Jaxfruit"
+      ],
+      "type": "string"
+     },
+     "title": "Tags",
+     "type": "array"
+    },
+    "text": {
+     "$ref": "#/$defs/EncounterText"
+    }
+   },
+   "required": [
+    "id",
+    "class_name",
+    "in_act_pool",
+    "room_type",
+    "is_weak",
+    "tags",
+    "slots",
+    "possible_monsters",
+    "gives_rewards",
+    "gold",
+    "lineups",
+    "overrides",
+    "consts",
+    "text"
+   ],
+   "title": "Encounter",
+   "type": "object"
+  },
+  "EncounterText": {
+   "additionalProperties": false,
+   "description": "Encounter title from the ``encounters`` table.",
+   "properties": {
+    "title": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Title"
+    },
+    "title_key": {
+     "title": "Title Key",
+     "type": "string"
+    }
+   },
+   "required": [
+    "title",
+    "title_key"
+   ],
+   "title": "EncounterText",
+   "type": "object"
+  },
+  "GoldVariant": {
+   "additionalProperties": false,
+   "description": "Gold reward range from ``min_ascension`` up (Poverty, A3, scales it by 0.75).",
+   "properties": {
+    "max": {
+     "title": "Max",
+     "type": "integer"
+    },
+    "min": {
+     "title": "Min",
+     "type": "integer"
+    },
+    "min_ascension": {
+     "title": "Min Ascension",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "min_ascension",
+    "min",
+    "max"
+   ],
+   "title": "GoldVariant",
+   "type": "object"
+  },
+  "Lineup": {
+   "additionalProperties": false,
+   "description": "One way an encounter can fill its slots.",
+   "properties": {
+    "monsters": {
+     "items": {
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+       {
+        "type": "string"
+       },
+       {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      ],
+      "type": "array"
+     },
+     "title": "Monsters",
+     "type": "array"
+    }
+   },
+   "required": [
+    "monsters"
+   ],
+   "title": "Lineup",
+   "type": "object"
+  },
+  "Source": {
+   "additionalProperties": false,
+   "description": "Where the data came from, so a stale file can be told apart from a fresh one.",
+   "properties": {
+    "extractor": {
+     "title": "Extractor",
+     "type": "string"
+    },
+    "sts2_sha256": {
+     "title": "Sts2 Sha256",
+     "type": "string"
+    }
+   },
+   "required": [
+    "sts2_sha256",
+    "extractor"
+   ],
+   "title": "Source",
+   "type": "object"
+  }
+ },
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "description": "``data/<version>/encounters.json``.",
+ "properties": {
+  "encounters": {
+   "items": {
+    "$ref": "#/$defs/Encounter"
+   },
+   "title": "Encounters",
+   "type": "array"
+  },
+  "game_version": {
+   "title": "Game Version",
+   "type": "string"
+  },
+  "schema_version": {
+   "title": "Schema Version",
+   "type": "integer"
+  },
+  "source": {
+   "$ref": "#/$defs/Source"
+  }
+ },
+ "required": [
+  "schema_version",
+  "game_version",
+  "source",
+  "encounters"
+ ],
+ "title": "EncountersFile",
+ "type": "object"
+}

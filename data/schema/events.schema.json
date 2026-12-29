@@ -1,0 +1,608 @@
+{
+ "$defs": {
+  "ActEventPool": {
+   "additionalProperties": false,
+   "description": "The events and ancients one act can roll (``ActModel.AllEvents`` and ``AllAncients``).",
+   "properties": {
+    "act": {
+     "title": "Act",
+     "type": "string"
+    },
+    "ancients": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Ancients",
+     "type": "array"
+    },
+    "events": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Events",
+     "type": "array"
+    }
+   },
+   "required": [
+    "act",
+    "events",
+    "ancients"
+   ],
+   "title": "ActEventPool",
+   "type": "object"
+  },
+  "Event": {
+   "additionalProperties": false,
+   "description": "One event or ancient as the game defines it (every concrete ``EventModel``, minus mocks).",
+   "properties": {
+    "canonical_encounter": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Canonical Encounter"
+    },
+    "class_name": {
+     "title": "Class Name",
+     "type": "string"
+    },
+    "commands": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Commands",
+     "type": "array"
+    },
+    "consts": {
+     "additionalProperties": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "number"
+       }
+      ]
+     },
+     "title": "Consts",
+     "type": "object"
+    },
+    "deprecated": {
+     "title": "Deprecated",
+     "type": "boolean"
+    },
+    "handlers": {
+     "items": {
+      "$ref": "#/$defs/EventHandler"
+     },
+     "title": "Handlers",
+     "type": "array"
+    },
+    "id": {
+     "title": "Id",
+     "type": "string"
+    },
+    "in_pool": {
+     "title": "In Pool",
+     "type": "boolean"
+    },
+    "is_allowed": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/LambdaRef"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "is_shared": {
+     "title": "Is Shared",
+     "type": "boolean"
+    },
+    "kind": {
+     "enum": [
+      "event",
+      "ancient"
+     ],
+     "title": "Kind",
+     "type": "string"
+    },
+    "layout_type": {
+     "enum": [
+      "Default",
+      "Combat",
+      "Ancient",
+      "Custom"
+     ],
+     "title": "Layout Type",
+     "type": "string"
+    },
+    "loc_table": {
+     "title": "Loc Table",
+     "type": "string"
+    },
+    "offers": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Offers",
+     "type": "array"
+    },
+    "overrides": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Overrides",
+     "type": "array"
+    },
+    "pages": {
+     "items": {
+      "$ref": "#/$defs/EventPage"
+     },
+     "title": "Pages",
+     "type": "array"
+    },
+    "references": {
+     "$ref": "#/$defs/EventRefs"
+    },
+    "text": {
+     "$ref": "#/$defs/EventText"
+    },
+    "vars": {
+     "items": {
+      "$ref": "#/$defs/Var"
+     },
+     "title": "Vars",
+     "type": "array"
+    }
+   },
+   "required": [
+    "id",
+    "class_name",
+    "kind",
+    "loc_table",
+    "is_shared",
+    "layout_type",
+    "deprecated",
+    "in_pool",
+    "canonical_encounter",
+    "vars",
+    "overrides",
+    "consts",
+    "is_allowed",
+    "commands",
+    "references",
+    "pages",
+    "handlers",
+    "offers",
+    "text"
+   ],
+   "title": "Event",
+   "type": "object"
+  },
+  "EventHandler": {
+   "additionalProperties": false,
+   "description": "One method of an event class that runs when an option is chosen: what it touches.",
+   "properties": {
+    "commands": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Commands",
+     "type": "array"
+    },
+    "name": {
+     "title": "Name",
+     "type": "string"
+    },
+    "references": {
+     "$ref": "#/$defs/EventRefs"
+    }
+   },
+   "required": [
+    "name",
+    "commands",
+    "references"
+   ],
+   "title": "EventHandler",
+   "type": "object"
+  },
+  "EventPage": {
+   "additionalProperties": false,
+   "description": "One page of an event: INITIAL, or one the handlers move to (``SetEventState``).",
+   "properties": {
+    "description": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Description"
+    },
+    "description_key": {
+     "title": "Description Key",
+     "type": "string"
+    },
+    "id": {
+     "title": "Id",
+     "type": "string"
+    },
+    "options": {
+     "items": {
+      "$ref": "#/$defs/EventPageOption"
+     },
+     "title": "Options",
+     "type": "array"
+    }
+   },
+   "required": [
+    "id",
+    "description_key",
+    "description",
+    "options"
+   ],
+   "title": "EventPage",
+   "type": "object"
+  },
+  "EventPageOption": {
+   "additionalProperties": false,
+   "description": "One option of an event page, from the ``<ID>.pages.<PAGE>.options.<OPT>`` rules text.",
+   "properties": {
+    "description": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Description"
+    },
+    "handler": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Handler"
+    },
+    "id": {
+     "title": "Id",
+     "type": "string"
+    },
+    "key": {
+     "title": "Key",
+     "type": "string"
+    },
+    "locked": {
+     "title": "Locked",
+     "type": "boolean"
+    },
+    "title": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Title"
+    }
+   },
+   "required": [
+    "id",
+    "key",
+    "title",
+    "description",
+    "locked",
+    "handler"
+   ],
+   "title": "EventPageOption",
+   "type": "object"
+  },
+  "EventPools": {
+   "additionalProperties": false,
+   "description": "Where each event can appear. Shared events join every act (``ActModel.GenerateRooms``).",
+   "properties": {
+    "acts": {
+     "items": {
+      "$ref": "#/$defs/ActEventPool"
+     },
+     "title": "Acts",
+     "type": "array"
+    },
+    "shared_ancients": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Shared Ancients",
+     "type": "array"
+    },
+    "shared_events": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Shared Events",
+     "type": "array"
+    }
+   },
+   "required": [
+    "acts",
+    "shared_events",
+    "shared_ancients"
+   ],
+   "title": "EventPools",
+   "type": "object"
+  },
+  "EventRefs": {
+   "additionalProperties": false,
+   "description": "Model ids a piece of event code names, by kind (generic arguments such as ``Relic<T>()``).",
+   "properties": {
+    "afflictions": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Afflictions",
+     "type": "array"
+    },
+    "cards": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Cards",
+     "type": "array"
+    },
+    "enchantments": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Enchantments",
+     "type": "array"
+    },
+    "encounters": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Encounters",
+     "type": "array"
+    },
+    "potions": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Potions",
+     "type": "array"
+    },
+    "powers": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Powers",
+     "type": "array"
+    },
+    "relics": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Relics",
+     "type": "array"
+    }
+   },
+   "required": [
+    "relics",
+    "cards",
+    "potions",
+    "powers",
+    "encounters",
+    "enchantments",
+    "afflictions"
+   ],
+   "title": "EventRefs",
+   "type": "object"
+  },
+  "EventText": {
+   "additionalProperties": false,
+   "description": "The event's title (``events`` table) or, for an ancient, its epithet (``ancients`` table).",
+   "properties": {
+    "epithet": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Epithet"
+    },
+    "title": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Title"
+    },
+    "title_key": {
+     "title": "Title Key",
+     "type": "string"
+    }
+   },
+   "required": [
+    "title",
+    "title_key",
+    "epithet"
+   ],
+   "title": "EventText",
+   "type": "object"
+  },
+  "LambdaRef": {
+   "additionalProperties": false,
+   "description": "A C# lambda or method we cannot run: what its IL touches, not what it means.",
+   "properties": {
+    "literals": {
+     "items": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "integer"
+       },
+       {
+        "type": "number"
+       }
+      ]
+     },
+     "title": "Literals",
+     "type": "array"
+    },
+    "method": {
+     "title": "Method",
+     "type": "string"
+    },
+    "reads": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Reads",
+     "type": "array"
+    }
+   },
+   "required": [
+    "method",
+    "reads",
+    "literals"
+   ],
+   "title": "LambdaRef",
+   "type": "object"
+  },
+  "Source": {
+   "additionalProperties": false,
+   "description": "Where the data came from, so a stale file can be told apart from a fresh one.",
+   "properties": {
+    "extractor": {
+     "title": "Extractor",
+     "type": "string"
+    },
+    "sts2_sha256": {
+     "title": "Sts2 Sha256",
+     "type": "string"
+    }
+   },
+   "required": [
+    "sts2_sha256",
+    "extractor"
+   ],
+   "title": "Source",
+   "type": "object"
+  },
+  "Var": {
+   "additionalProperties": false,
+   "description": "One ``DynamicVar``: a named number a card or relic uses (damage, block, a power amount).",
+   "properties": {
+    "base": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "number"
+      }
+     ],
+     "title": "Base"
+    },
+    "kind": {
+     "title": "Kind",
+     "type": "string"
+    },
+    "name": {
+     "title": "Name",
+     "type": "string"
+    },
+    "power": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Power"
+    },
+    "text": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Text"
+    }
+   },
+   "required": [
+    "name",
+    "kind",
+    "base"
+   ],
+   "title": "Var",
+   "type": "object"
+  }
+ },
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "description": "``data/<version>/events.json``.",
+ "properties": {
+  "events": {
+   "items": {
+    "$ref": "#/$defs/Event"
+   },
+   "title": "Events",
+   "type": "array"
+  },
+  "game_version": {
+   "title": "Game Version",
+   "type": "string"
+  },
+  "pools": {
+   "$ref": "#/$defs/EventPools"
+  },
+  "schema_version": {
+   "title": "Schema Version",
+   "type": "integer"
+  },
+  "source": {
+   "$ref": "#/$defs/Source"
+  }
+ },
+ "required": [
+  "schema_version",
+  "game_version",
+  "source",
+  "events",
+  "pools"
+ ],
+ "title": "EventsFile",
+ "type": "object"
+}

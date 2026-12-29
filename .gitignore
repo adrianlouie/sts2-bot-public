@@ -1,0 +1,37 @@
+# Build output
+target/
+mod/**/bin/
+mod/**/obj/
+*.pck
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Never commit game code or assets (see CLAUDE.md)
+decompiled/
+game-backup/
+
+# Large or local-only outputs
+runs/
+checkpoints/
+*.pt
+*.safetensors
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/
+*.log
+
+# C# build output for tools/
+tools/**/bin/
+tools/**/obj/
+
+# Extracted game text and recorded game states: generate them locally, see README.md
+data/v*/
+bot/tests/fixtures/v*/
+sim/tests/fixtures/v*/fights/

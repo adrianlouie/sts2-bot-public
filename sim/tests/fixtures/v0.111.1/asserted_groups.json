@@ -1,0 +1,7 @@
+{
+  "game_version": "v0.111.1",
+  "min_fights": 20,
+  "asserted": [
+    { "character": "IRONCLAD", "act": 1, "since": "4.5" }
+  ]
+}

@@ -1,0 +1,853 @@
+# Monster moves and graph conditions, read from the decompiled classes of v0.111.1
+# (`MegaCrit.Sts2.Core.Models.Monsters`). A move's numbers are the monster's `numbers` in
+# `data/<version>/monsters.json` by name; a bare integer is a literal the game's code contains. A
+# monster that is not here is unimplemented.
+
+verified_against = "v0.111.1"
+
+# `Nibbit.GenerateMoveStateMachine`: Butt, Slice and Hiss follow each other in a ring. The first
+# move depends on the slot the encounter put it in (`IsFront`): the back one hisses, the front one
+# slices (`NibbitsNormal`). Fielded alone (`NibbitsWeak` sets `IsAlone`) the node has one branch,
+# the Butt.
+[monsters.NIBBIT]
+source = "Nibbit.GenerateMoveStateMachine"
+conditions = { INIT_MOVE = ["not_front", "front"] }
+
+[monsters.NIBBIT.alone.INIT_MOVE]
+branches = ["BUTT_MOVE"]
+conditions = ["alone"]
+
+[monsters.NIBBIT.moves]
+# `ButtMove`: `DamageCmd.Attack(ButtDamage)`.
+BUTT_MOVE = [ { op = "attack", damage = "ButtDamage" } ]
+# `SliceMove`: the attack, then `GainBlock(Creature, SliceBlock, ValueProp.Move)`.
+SLICE_MOVE = [
+  { op = "attack", damage = "SliceDamage" },
+  { op = "block", amount = "SliceBlock" },
+]
+# `HissMove`: `Apply<StrengthPower>(Creature, HissStrengthGain)`.
+HISS_MOVE = [
+  { op = "apply_power", power = "STRENGTH_POWER", amount = "HissStrengthGain", to = "self" },
+]
+
+# ---- Overgrowth: the Ruby Raiders ------------------------------------------------------------
+
+# `AssassinRubyRaider`: one move, forever.
+[monsters.ASSASSIN_RUBY_RAIDER]
+source = "AssassinRubyRaider.GenerateMoveStateMachine"
+[monsters.ASSASSIN_RUBY_RAIDER.moves]
+KILLSHOT_MOVE = [ { op = "attack", damage = "KillshotDamage" } ]
+
+# `AxeRubyRaider`: Swing 1, Swing 2, Big Swing in a ring. Both Swings attack and gain block.
+[monsters.AXE_RUBY_RAIDER]
+source = "AxeRubyRaider.GenerateMoveStateMachine"
+[monsters.AXE_RUBY_RAIDER.moves]
+SWING_1 = [ { op = "attack", damage = "SwingDamage" }, { op = "block", amount = "SwingBlock" } ]
+SWING_2 = [ { op = "attack", damage = "SwingDamage" }, { op = "block", amount = "SwingBlock" } ]
+BIG_SWING = [ { op = "attack", damage = "BigSwingDamage" } ]
+
+# `BruteRubyRaider`: Beat, Roar (`_roarStrength` = 3, a private const the data does not list), Beat...
+[monsters.BRUTE_RUBY_RAIDER]
+source = "BruteRubyRaider.GenerateMoveStateMachine"
+[monsters.BRUTE_RUBY_RAIDER.moves]
+BEAT_MOVE = [ { op = "attack", damage = "BeatDamage" } ]
+ROAR_MOVE = [ { op = "apply_power", power = "STRENGTH_POWER", amount = 3, to = "self" } ]
+
+# `CrossbowRubyRaider`: starts by reloading (3 block, a literal in `ReloadMove`), then fires.
+[monsters.CROSSBOW_RUBY_RAIDER]
+source = "CrossbowRubyRaider.GenerateMoveStateMachine"
+[monsters.CROSSBOW_RUBY_RAIDER.moves]
+FIRE_MOVE = [ { op = "attack", damage = "FireDamage" } ]
+RELOAD_MOVE = [ { op = "block", amount = 3 } ]
+
+# `TrackerRubyRaider`: Track (2 Frail, a literal) once, then Hounds forever.
+[monsters.TRACKER_RUBY_RAIDER]
+source = "TrackerRubyRaider.GenerateMoveStateMachine"
+[monsters.TRACKER_RUBY_RAIDER.moves]
+TRACK_MOVE = [ { op = "apply_power", power = "FRAIL_POWER", amount = 2, to = "player" } ]
+HOUNDS_MOVE = [ { op = "attack", damage = "HoundsDamage", hits = "HoundsRepeat" } ]
+
+# ---- The slimes --------------------------------------------------------------------------------
+# `AddToCombatAndPreview<Slimed>(targets, PileType.Discard, n)`: the counts are private consts.
+
+# `LeafSlimeM`: Sticky Shot (2 Slimed) first, then Clump Shot, in turn.
+[monsters.LEAF_SLIME_M]
+source = "LeafSlimeM.GenerateMoveStateMachine"
+[monsters.LEAF_SLIME_M.moves]
+CLUMP_SHOT = [ { op = "attack", damage = "ClumpDamage" } ]
+STICKY_SHOT = [ { op = "add_cards", card = "SLIMED", count = 2, pile = "discard" } ]
+
+# `LeafSlimeS`: a random node over Tackle and Goop (1 Slimed), neither twice in a row.
+[monsters.LEAF_SLIME_S]
+source = "LeafSlimeS.GenerateMoveStateMachine"
+[monsters.LEAF_SLIME_S.moves]
+TACKLE_MOVE = [ { op = "attack", damage = "TackleDamage" } ]
+GOOP_MOVE = [ { op = "add_cards", card = "SLIMED", count = 1, pile = "discard" } ]
+
+# `TwigSlimeM`: Sticky Shot (1 Slimed) first, then a random node (the pounce at most twice in a row).
+[monsters.TWIG_SLIME_M]
+source = "TwigSlimeM.GenerateMoveStateMachine"
+[monsters.TWIG_SLIME_M.moves]
+POKEY_POUNCE_MOVE = [ { op = "attack", damage = "ClumpDamage" } ]
+STICKY_SHOT_MOVE = [ { op = "add_cards", card = "SLIMED", count = 1, pile = "discard" } ]
+
+# `TwigSlimeS`: Tackle forever.
+[monsters.TWIG_SLIME_S]
+source = "TwigSlimeS.GenerateMoveStateMachine"
+[monsters.TWIG_SLIME_S.moves]
+TACKLE_MOVE = [ { op = "attack", damage = "TackleDamage" } ]
+
+# ---- Other Overgrowth monsters -----------------------------------------------------------------
+
+# `Mawler`: starts with Claw (`_clawRepeat` = 2 hits), then a random node: Rip and Tear and Claw
+# never twice in a row, Roar (3 Vulnerable, a literal) once.
+[monsters.MAWLER]
+source = "Mawler.GenerateMoveStateMachine"
+[monsters.MAWLER.moves]
+RIP_AND_TEAR_MOVE = [ { op = "attack", damage = "RipAndTearDamage" } ]
+ROAR_MOVE = [ { op = "apply_power", power = "VULNERABLE_POWER", amount = 3, to = "player" } ]
+CLAW_MOVE = [ { op = "attack", damage = "ClawDamage", hits = 2 } ]
+
+# `Flyconid`: two random nodes (the opening one has no Vulnerable Spores), each move after a
+# cooldown. Both Spores apply 2 (literals); the Frail ones also attack.
+[monsters.FLYCONID]
+source = "Flyconid.GenerateMoveStateMachine"
+[monsters.FLYCONID.moves]
+VULNERABLE_SPORES_MOVE = [ { op = "apply_power", power = "VULNERABLE_POWER", amount = 2, to = "player" } ]
+FRAIL_SPORES_MOVE = [
+  { op = "attack", damage = "SporeDamage" },
+  { op = "apply_power", power = "FRAIL_POWER", amount = 2, to = "player" },
+]
+SMASH_MOVE = [ { op = "attack", damage = "SmashDamage" } ]
+
+# `FuzzyWurmCrawler`: First Acid Goop, Inhale (7 Strength, a literal), Acid Goop, First Acid Goop...
+[monsters.FUZZY_WURM_CRAWLER]
+source = "FuzzyWurmCrawler.GenerateMoveStateMachine"
+[monsters.FUZZY_WURM_CRAWLER.moves]
+FIRST_ACID_GOOP = [ { op = "attack", damage = "AcidGoopDamage" } ]
+ACID_GOOP = [ { op = "attack", damage = "AcidGoopDamage" } ]
+INHALE = [ { op = "apply_power", power = "STRENGTH_POWER", amount = 7, to = "self" } ]
+
+# `ShrinkerBeetle`: Shrink once (`Apply<ShrinkPower>(targets, -1m)`: the player deals 30% less until
+# the beetle dies), then Chomp and Stomp in turn.
+[monsters.SHRINKER_BEETLE]
+source = "ShrinkerBeetle.GenerateMoveStateMachine"
+[monsters.SHRINKER_BEETLE.moves]
+SHRINKER_MOVE = [ { op = "apply_power", power = "SHRINK_POWER", amount = -1, to = "player" } ]
+CHOMP_MOVE = [ { op = "attack", damage = "ChompDamage" } ]
+STOMP_MOVE = [ { op = "attack", damage = "StompDamage" } ]
+
+# ---- Underdocks ----------------------------------------------------------------------------------
+
+# `HauntedShip`: Haunt (3 Weak, then `HauntDazed` Dazed), then Swipe and Stomp in turn.
+[monsters.HAUNTED_SHIP]
+source = "HauntedShip.GenerateMoveStateMachine"
+[monsters.HAUNTED_SHIP.moves]
+SWIPE_MOVE = [ { op = "attack", damage = "SwipeDamage" } ]
+STOMP_MOVE = [ { op = "attack", damage = "StompDamage", hits = "StompRepeat" } ]
+HAUNT_MOVE = [
+  { op = "apply_power", power = "WEAK_POWER", amount = 3, to = "player" },
+  { op = "add_cards", card = "DAZED", count = "HauntDazed", pile = "discard" },
+]
+
+# `SludgeSpinner`: Oil Spray (1 Weak, a literal) first, then a random node over all three, none
+# twice in a row. Rage gives 3 Strength.
+[monsters.SLUDGE_SPINNER]
+source = "SludgeSpinner.GenerateMoveStateMachine"
+[monsters.SLUDGE_SPINNER.moves]
+OIL_SPRAY_MOVE = [
+  { op = "attack", damage = "OilSprayDamage" },
+  { op = "apply_power", power = "WEAK_POWER", amount = 1, to = "player" },
+]
+SLAM_MOVE = [ { op = "attack", damage = "SlamDamage" } ]
+RAGE_MOVE = [
+  { op = "attack", damage = "RageDamage" },
+  { op = "apply_power", power = "STRENGTH_POWER", amount = 3, to = "self" },
+]
+
+# `CalcifiedCultist` and `DampCultist`: Incantation (Ritual `IncantationAmount`), then Dark Strike
+# forever. Ritual gives its owner Strength at the end of each of its own turns.
+[monsters.CALCIFIED_CULTIST]
+source = "CalcifiedCultist.GenerateMoveStateMachine"
+[monsters.CALCIFIED_CULTIST.moves]
+INCANTATION_MOVE = [ { op = "apply_power", power = "RITUAL_POWER", amount = "IncantationAmount", to = "self" } ]
+DARK_STRIKE_MOVE = [ { op = "attack", damage = "DarkStrikeDamage" } ]
+
+[monsters.DAMP_CULTIST]
+source = "DampCultist.GenerateMoveStateMachine"
+[monsters.DAMP_CULTIST.moves]
+INCANTATION_MOVE = [ { op = "apply_power", power = "RITUAL_POWER", amount = "IncantationAmount", to = "self" } ]
+DARK_STRIKE_MOVE = [ { op = "attack", damage = "DarkStrikeDamage" } ]
+
+# `Toadpole`: the front one starts with Spiken (+`SpikenAmount` Thorns), the other with Whirl;
+# then Spiken, Spike Spit, Whirl in a ring. Spike Spit takes the Thorns back off first, then hits
+# `SpikeSpitRepeat` times.
+[monsters.TOADPOLE]
+source = "Toadpole.GenerateMoveStateMachine"
+conditions = { INIT_MOVE = ["not_front", "front"] }
+[monsters.TOADPOLE.moves]
+SPIKEN_MOVE = [ { op = "apply_power", power = "THORNS_POWER", amount = "SpikenAmount", to = "self" } ]
+SPIKE_SPIT_MOVE = [
+  { op = "apply_power", power = "THORNS_POWER", amount = { negated = "SpikenAmount" }, to = "self" },
+  { op = "attack", damage = "SpikeSpitDamage", hits = "SpikeSpitRepeat" },
+]
+WHIRL_MOVE = [ { op = "attack", damage = "WhirlDamage" } ]
+
+# ---- Step 4.4b: monsters with powers and start-of-fight setup --------------------------------------
+
+# `Inklet`: `AfterAddedToRoom` gives it 1 Slippery. `InkletsNormal` sets `MiddleInklet` on the middle
+# one, which starts on Whirlwind instead of Jab. Jab is followed by a random pick between Piercing
+# Gaze and Whirlwind (neither may repeat); both go back to Jab. Whirlwind is `_whirlwindRepeat` = 3
+# hits, a private const.
+[monsters.INKLET]
+source = "Inklet.AfterAddedToRoom, Inklet.GenerateMoveStateMachine"
+flags = ["MiddleInklet"]
+start = [ { flag = "MiddleInklet", value = 1, state = "WHIRLWIND_MOVE" } ]
+setup = [ { op = "apply_power", power = "SLIPPERY_POWER", amount = 1, to = "self" } ]
+[monsters.INKLET.moves]
+JAB_MOVE = [ { op = "attack", damage = "JabDamage" } ]
+WHIRLWIND_MOVE = [ { op = "attack", damage = "WhirlwindDamage", hits = 3 } ]
+PIERCING_GAZE_MOVE = [ { op = "attack", damage = "PiercingGazeDamage" } ]
+
+# `VineShambler`: Swipe, Grasping Vines, Chomp in a ring. Swipe is `_swipeRepeat` = 2 hits. Grasping
+# Vines hits and then gives the player 1 Tangled (`PowerCmd.Apply<TangledPower>(.., targets, 1m, ..)`).
+[monsters.VINE_SHAMBLER]
+source = "VineShambler.GenerateMoveStateMachine"
+[monsters.VINE_SHAMBLER.moves]
+GRASPING_VINES_MOVE = [
+  { op = "attack", damage = "GraspingVinesDamage" },
+  { op = "apply_power", power = "TANGLED_POWER", amount = 1, to = "player" },
+]
+SWIPE_MOVE = [ { op = "attack", damage = "SwipeDamage", hits = 2 } ]
+CHOMP_MOVE = [ { op = "attack", damage = "ChompDamage" } ]
+
+# `SlitheringStrangler`: Constrict (3 stacks, a literal) first, then Thwack (attack, 5 block, a
+# literal) or Lash at random, each of which may repeat forever, and Constrict again after either.
+[monsters.SLITHERING_STRANGLER]
+source = "SlitheringStrangler.GenerateMoveStateMachine"
+[monsters.SLITHERING_STRANGLER.moves]
+CONSTRICT = [ { op = "apply_power", power = "CONSTRICT_POWER", amount = 3, to = "player" } ]
+THWACK = [ { op = "attack", damage = "ThwackDamage" }, { op = "block", amount = 5 } ]
+LASH = [ { op = "attack", damage = "LashDamage" } ]
+
+# `SnappingJaxfruit`: one move forever, an attack and then 2 Strength (a literal). Both of its
+# overrides only start and stop a sound loop.
+[monsters.SNAPPING_JAXFRUIT]
+source = "SnappingJaxfruit.EnergyOrb"
+[monsters.SNAPPING_JAXFRUIT.moves]
+ENERGY_ORB_MOVE = [
+  { op = "attack", damage = "EnergyDamage" },
+  { op = "apply_power", power = "STRENGTH_POWER", amount = 2, to = "self" },
+]
+
+# `CubexConstruct`: `AfterAddedToRoom` gains 13 block (`ValueProp.Move`) and 1 Artifact. Charge Up
+# (2 Strength), then Repeater Blast twice (attack, then 2 Strength each), then Expel (2 hits,
+# `_expelRepeats`), then Repeater Blast twice again, and so on.
+[monsters.CUBEX_CONSTRUCT]
+source = "CubexConstruct.AfterAddedToRoom, CubexConstruct.GenerateMoveStateMachine"
+setup = [
+  { op = "block", amount = 13 },
+  { op = "apply_power", power = "ARTIFACT_POWER", amount = 1, to = "self" },
+]
+[monsters.CUBEX_CONSTRUCT.moves]
+CHARGE_UP_MOVE = [ { op = "apply_power", power = "STRENGTH_POWER", amount = 2, to = "self" } ]
+REPEATER_BLAST_MOVE = [
+  { op = "attack", damage = "BlastDamage" },
+  { op = "apply_power", power = "STRENGTH_POWER", amount = 2, to = "self" },
+]
+REPEATER_BLAST_MOVE_2 = [
+  { op = "attack", damage = "BlastDamage" },
+  { op = "apply_power", power = "STRENGTH_POWER", amount = 2, to = "self" },
+]
+EXPEL_MOVE = [ { op = "attack", damage = "ExpelDamage", hits = 2 } ]
+
+# `CorpseSlug`: `AfterAddedToRoom` gives it `RavenousStr` Ravenous. It starts on
+# `StarterMoveIdx % 3` (Whip Slap, Glomp, Goop), which `CorpseSlugsWeak` and `CorpseSlugsNormal` set
+# so that no two slugs of a fight start alike (`EnsureCorpseSlugsStartWithDifferentMoves`, a draw on
+# the encounter's stream: 6.2 does it). Then a ring: Whip Slap, Glomp, Goop.
+[monsters.CORPSE_SLUG]
+source = "CorpseSlug.AfterAddedToRoom, CorpseSlug.GenerateMoveStateMachine"
+flags = ["StarterMoveIdx"]
+start = [
+  { flag = "StarterMoveIdx", value = 0, state = "WHIP_SLAP_MOVE" },
+  { flag = "StarterMoveIdx", value = 1, state = "GLOMP_MOVE" },
+  { flag = "StarterMoveIdx", value = 2, state = "GOOP_MOVE" },
+]
+setup = [ { op = "apply_power", power = "RAVENOUS_POWER", amount = "RavenousStr", to = "self" } ]
+[monsters.CORPSE_SLUG.moves]
+WHIP_SLAP_MOVE = [ { op = "attack", damage = "WhipSlapDamage", hits = "WhipSlapRepeat" } ]
+GLOMP_MOVE = [ { op = "attack", damage = "GlompDamage" } ]
+GOOP_MOVE = [ { op = "apply_power", power = "FRAIL_POWER", amount = "GoopFrailAmt", to = "player" } ]
+
+# `FossilStalker`: `AfterAddedToRoom` gives it 3 Suck. Latch first, then a random pick of Latch,
+# Tackle and Lash, none of which may repeat more than twice in a row. Tackle hits and gives the
+# player 1 Frail (a literal) after the attack.
+[monsters.FOSSIL_STALKER]
+source = "FossilStalker.AfterAddedToRoom, FossilStalker.GenerateMoveStateMachine"
+setup = [ { op = "apply_power", power = "SUCK_POWER", amount = 3, to = "self" } ]
+[monsters.FOSSIL_STALKER.moves]
+TACKLE_MOVE = [
+  { op = "attack", damage = "TackleDamage" },
+  { op = "apply_power", power = "FRAIL_POWER", amount = 1, to = "player" },
+]
+LATCH_MOVE = [ { op = "attack", damage = "LatchDamage" } ]
+LASH_MOVE = [ { op = "attack", damage = "LashDamage", hits = "LashRepeat" } ]
+
+# `PunchConstruct`: `AfterAddedToRoom` gives it 1 Artifact, then cuts its HP by `StartingHpReduction`
+# (never below 1, no hook; only `PunchOffEventEncounter` sets it). `StartsWithFastPunch` (the same
+# encounter) makes it open with Fast Punch. Otherwise Ready (10 block, a literal), Fast Punch (2
+# hits and 1 Frail, a literal), Strong Punch, in a ring.
+[monsters.PUNCH_CONSTRUCT]
+source = "PunchConstruct.AfterAddedToRoom, PunchConstruct.GenerateMoveStateMachine"
+flags = ["StartsWithFastPunch", "StartingHpReduction"]
+start = [ { flag = "StartsWithFastPunch", value = 1, state = "FAST_PUNCH_MOVE" } ]
+setup = [
+  { op = "apply_power", power = "ARTIFACT_POWER", amount = 1, to = "self" },
+  { op = "lower_hp", amount = { flag = "StartingHpReduction" } },
+]
+[monsters.PUNCH_CONSTRUCT.moves]
+READY_MOVE = [ { op = "block", amount = 10 } ]
+STRONG_PUNCH_MOVE = [ { op = "attack", damage = "StrongPunchDamage" } ]
+FAST_PUNCH_MOVE = [
+  { op = "attack", damage = "FastPunchDamage", hits = "FastPunchRepeat" },
+  { op = "apply_power", power = "FRAIL_POWER", amount = 1, to = "player" },
+]
+
+# `Seapunk`: Sea Kick, Spinning Kick (`SpinningKickRepeat` hits), Bubble Burp (block, then
+# Strength), in a ring. Its `AfterAddedToRoom` only calls the base.
+[monsters.SEAPUNK]
+source = "Seapunk.GenerateMoveStateMachine"
+[monsters.SEAPUNK.moves]
+SEA_KICK_MOVE = [ { op = "attack", damage = "SeaKickDamage" } ]
+SPINNING_KICK_MOVE = [ { op = "attack", damage = "SpinningKickDamage", hits = "SpinningKickRepeat" } ]
+BUBBLE_BURP_MOVE = [
+  { op = "block", amount = "BubbleBlock" },
+  { op = "apply_power", power = "STRENGTH_POWER", amount = "BubbleStr", to = "self" },
+]
+
+# `SewerClam`: `AfterAddedToRoom` gives it Plating `GetValueIfAscension(ToughEnemies, 9, 8)`, a
+# value the class holds inline and `numbers` does not. Jet, then Pressurize (4 Strength, a
+# literal), in a ring.
+[monsters.SEWER_CLAM]
+source = "SewerClam.AfterAddedToRoom, SewerClam.GenerateMoveStateMachine"
+setup = [ { op = "apply_power", power = "PLATING_POWER", amount = { from_ascension = 8, then = 9, otherwise = 8 }, to = "self" } ]
+[monsters.SEWER_CLAM.moves]
+PRESSURIZE_MOVE = [ { op = "apply_power", power = "STRENGTH_POWER", amount = 4, to = "self" } ]
+JET_MOVE = [ { op = "attack", damage = "JetDamage" } ]
+
+# `Fogmog`: Illusion (a Summon intent: `IllusionMove` adds an Eye With Teeth to the `"illusion"`
+# slot with `CreatureCmd.Add<EyeWithTeeth>`), then Swipe (attack, +1 Strength), then a random
+# branch of Swipe-then-Headbutt (0.4) or Headbutt (0.6), neither repeating, in a ring.
+[monsters.FOGMOG]
+source = "Fogmog.GenerateMoveStateMachine, Fogmog.IllusionMove, Fogmog.SwipeMove, Fogmog.HeadbuttMove"
+[monsters.FOGMOG.moves]
+ILLUSION_MOVE = [ { op = "summon", monster = "EYE_WITH_TEETH", slot = "illusion" } ]
+SWIPE_MOVE = [
+  { op = "attack", damage = "SwipeDamage" },
+  { op = "apply_power", power = "STRENGTH_POWER", amount = 1, to = "self" },
+]
+SWIPE_RANDOM_MOVE = [
+  { op = "attack", damage = "SwipeDamage" },
+  { op = "apply_power", power = "STRENGTH_POWER", amount = 1, to = "self" },
+]
+HEADBUTT_MOVE = [ { op = "attack", damage = "HeadbuttDamage" } ]
+
+# `EyeWithTeeth`: `AfterAddedToRoom` applies Illusion to itself (whose `AfterApplied` makes it a
+# minion). Distract adds `_distractAmount` (3, a class constant) Dazed to the discard pile, every
+# turn.
+[monsters.EYE_WITH_TEETH]
+source = "EyeWithTeeth.AfterAddedToRoom, EyeWithTeeth.DistractMove"
+setup = [ { op = "apply_power", power = "ILLUSION_POWER", amount = 1, to = "self" } ]
+[monsters.EYE_WITH_TEETH.moves]
+DISTRACT_MOVE = [ { op = "add_cards", card = "DAZED", count = 3, pile = "discard" } ]
+
+# `LivingFog`: Advanced Gas (attack, then Smoggy on the player), Bloat (`BloatAmount` Gas Bombs
+# into the next free slots, then an attack: `BloatMove` adds before it attacks), then Super Gas
+# Blast and Bloat in turn.
+[monsters.LIVING_FOG]
+source = "LivingFog.GenerateMoveStateMachine, LivingFog.AdvancedGasMove, LivingFog.BloatMove, LivingFog.SuperGasBlastMove"
+[monsters.LIVING_FOG.moves]
+ADVANCED_GAS_MOVE = [
+  { op = "attack", damage = "AdvancedGasDamage" },
+  { op = "apply_power", power = "SMOGGY_POWER", amount = 1, to = "player" },
+]
+BLOAT_MOVE = [
+  { op = "summon", monster = "GAS_BOMB", slot = "next", count = "BloatAmount" },
+  { op = "attack", damage = "BloatDamage" },
+]
+SUPER_GAS_BLAST_MOVE = [ { op = "attack", damage = "SuperGasBlastDamage" } ]
+
+# `GasBomb`: `AfterAddedToRoom` applies Minion to itself. Explode attacks, then
+# `CreatureCmd.Kill(base.Creature)`.
+[monsters.GAS_BOMB]
+source = "GasBomb.AfterAddedToRoom, GasBomb.ExplodeMove"
+setup = [ { op = "apply_power", power = "MINION_POWER", amount = 1, to = "self" } ]
+[monsters.GAS_BOMB.moves]
+EXPLODE_MOVE = [
+  { op = "attack", damage = "ExplodeDamage" },
+  { op = "kill_self" },
+]
+
+# `TwoTailedRat` (`TwoTailedRatsNormal` fields three, in slots third to fifth, with
+# `StarterMoveIndex` 0..2 in rotation; a rat `CallForBackup` adds has -1 and starts on RAND).
+# The attacks and the screech each take one off `TurnsUntilSummonable` before they act; Call For
+# Backup does not. Its weights are lambdas on `CanSummon` (`1f / 12f` or 1, and 0.75f or 0), named
+# in `weights` and computed by `Combat::can_summon`: no turns left to wait, fewer than
+# `_callForBackupLimit` (3) calls, a free slot, and no other rat announcing the call. The new rat
+# takes the **last** free slot (`Slots.LastOrDefault`), then every rat's `CallForBackupCount`
+# becomes the largest among them plus one. `AfterAddedToRoom` only calls the base.
+[monsters.TWO_TAILED_RAT]
+source = "TwoTailedRat.GenerateMoveStateMachine, TwoTailedRat.CanSummon, TwoTailedRat.CallForBackup, TwoTailedRat.ScratchMove, TwoTailedRat.DiseaseBiteMove, TwoTailedRat.ScreechMove"
+flags = ["StarterMoveIndex", "TurnsUntilSummonable", "CallForBackupCount"]
+defaults = { StarterMoveIndex = "StarterMoveIndex", TurnsUntilSummonable = "TurnsUntilSummonable", CallForBackupCount = "CallForBackupCount" }
+start = [
+  { flag = "StarterMoveIndex", value = 0, state = "SCRATCH_MOVE" },
+  { flag = "StarterMoveIndex", value = 1, state = "DISEASE_BITE_MOVE" },
+  { flag = "StarterMoveIndex", value = 2, state = "SCREECH_MOVE" },
+]
+[monsters.TWO_TAILED_RAT.weights]
+RAND = [
+  { when = "can_summon", then = 0.083333336, otherwise = 1.0 },
+  { when = "can_summon", then = 0.083333336, otherwise = 1.0 },
+  { when = "can_summon", then = 0.083333336, otherwise = 1.0 },
+  { when = "can_summon", then = 0.75, otherwise = 0.0 },
+]
+[monsters.TWO_TAILED_RAT.moves]
+SCRATCH_MOVE = [
+  { op = "add_flag", flag = "TurnsUntilSummonable", amount = -1 },
+  { op = "attack", damage = "ScratchDamage" },
+]
+DISEASE_BITE_MOVE = [
+  { op = "add_flag", flag = "TurnsUntilSummonable", amount = -1 },
+  { op = "attack", damage = "DiseaseBiteDamage" },
+]
+SCREECH_MOVE = [
+  { op = "add_flag", flag = "TurnsUntilSummonable", amount = -1 },
+  { op = "apply_power", power = "FRAIL_POWER", amount = 1, to = "player" },
+]
+CALL_FOR_BACKUP_MOVE = [
+  { op = "summon", monster = "TWO_TAILED_RAT", slot = "last" },
+  { op = "raise_shared_flag", flag = "CallForBackupCount" },
+]
+
+# `GremlinMerc`: `AfterAddedToRoom` applies Surprise 1 to itself, then Thievery 20 (the class's
+# `20m`) once for the player. Every move attacks, then `ThieveryPower.Steal`, then the debuff or
+# buff: Double Smash gives the player 2 Weak, Hehe gives the Merc 2 Strength. Surprise spawns the
+# two small gremlins when it dies (`SurprisePower.AfterDeath`, in `Combat`).
+[monsters.GREMLIN_MERC]
+source = "GremlinMerc.AfterAddedToRoom, GremlinMerc.GenerateMoveStateMachine, GremlinMerc.GimmeMove, GremlinMerc.DoubleSmashMove, GremlinMerc.HeheMove"
+setup = [
+  { op = "apply_power", power = "SURPRISE_POWER", amount = 1, to = "self" },
+  { op = "apply_power", power = "THIEVERY_POWER", amount = 20, to = "self" },
+]
+[monsters.GREMLIN_MERC.moves]
+GIMME_MOVE = [
+  { op = "attack", damage = "GimmeDamage", hits = "GimmeRepeat" },
+  { op = "steal" },
+]
+DOUBLE_SMASH_MOVE = [
+  { op = "attack", damage = "DoubleSmashDamage", hits = "DoubleSmashRepeat" },
+  { op = "steal" },
+  { op = "apply_power", power = "WEAK_POWER", amount = 2, to = "player" },
+]
+HEHE_MOVE = [
+  { op = "attack", damage = "HeheDamage" },
+  { op = "steal" },
+  { op = "apply_power", power = "STRENGTH_POWER", amount = 2, to = "self" },
+]
+
+# `FatGremlin`: SPAWNED_MOVE only wakes it up (`IsAwake`, an animation), then FLEE_MOVE calls
+# `CreatureCmd.Escape`. A Heist it holds is lost with its powers (`SurprisePower.AfterDeath` gives
+# it one in `Combat`).
+[monsters.FAT_GREMLIN]
+source = "FatGremlin.GenerateMoveStateMachine, FatGremlin.SpawnedMove, FatGremlin.FleeMove"
+[monsters.FAT_GREMLIN.moves]
+SPAWNED_MOVE = []
+FLEE_MOVE = [ { op = "escape" } ]
+
+# `SneakyGremlin`: SPAWNED_MOVE only wakes it up, then it tackles every turn.
+[monsters.SNEAKY_GREMLIN]
+source = "SneakyGremlin.GenerateMoveStateMachine, SneakyGremlin.SpawnedMove, SneakyGremlin.TackleMove"
+[monsters.SNEAKY_GREMLIN.moves]
+SPAWNED_MOVE = []
+TACKLE_MOVE = [ { op = "attack", damage = "TackleDamage" } ]
+
+# ---- Step 4.4d: Act 1 elites ------------------------------------------------------------------
+
+# `BygoneEffigy`: `AfterAddedToRoom` gives it 1 Slow. It sleeps (SLEEP_MOVE, no effect), wakes with
+# 10 Strength (`WakeMove`, a literal) and then slashes every turn. SLEEP_MOVE_2 is in the graph but
+# no state leads to it, so it never runs; it still needs a program.
+[monsters.BYGONE_EFFIGY]
+source = "BygoneEffigy.AfterAddedToRoom, BygoneEffigy.GenerateMoveStateMachine, BygoneEffigy.InitialSleepMove, BygoneEffigy.SleepMove, BygoneEffigy.WakeMove, BygoneEffigy.SlashMove"
+setup = [ { op = "apply_power", power = "SLOW_POWER", amount = 1, to = "self" } ]
+[monsters.BYGONE_EFFIGY.moves]
+SLEEP_MOVE = []
+WAKE_MOVE = [ { op = "apply_power", power = "STRENGTH_POWER", amount = 10, to = "self" } ]
+SLEEP_MOVE_2 = []
+SLASHES_MOVE = [ { op = "attack", damage = "SlashDamage" } ]
+
+# `Byrdonis`: `AfterAddedToRoom` gives it 1 Territorial. Swoop and Peck alternate, Swoop first.
+[monsters.BYRDONIS]
+source = "Byrdonis.AfterAddedToRoom, Byrdonis.GenerateMoveStateMachine, Byrdonis.PeckMove, Byrdonis.SwoopMove"
+setup = [ { op = "apply_power", power = "TERRITORIAL_POWER", amount = 1, to = "self" } ]
+[monsters.BYRDONIS.moves]
+PECK_MOVE = [ { op = "attack", damage = "PeckDamage", hits = "PeckRepeat" } ]
+SWOOP_MOVE = [ { op = "attack", damage = "SwoopDamage" } ]
+
+# `PhantasmalGardener`: `AfterAddedToRoom` gives it Skittish (`SkittishAmount`). The first move
+# depends on the slot `PhantasmalGardenersElite` puts it in: first Flail, second Bite, third Lash,
+# fourth Enlarge. They then go Bite, Lash, Flail, Enlarge in a ring. Flail is `FlailRepeat` hits of
+# `FlailDamage`; Enlarge gives it `EnlargeStr` Strength (the class also scales its picture, which
+# changes nothing in the fight).
+[monsters.PHANTASMAL_GARDENER]
+source = "PhantasmalGardener.AfterAddedToRoom, PhantasmalGardener.GenerateMoveStateMachine, PhantasmalGardener.BiteMove, PhantasmalGardener.LashMove, PhantasmalGardener.FlailMove, PhantasmalGardener.EnlargeMove"
+conditions = { INIT_MOVE = [ { slot = "first" }, { slot = "second" }, { slot = "third" }, { slot = "fourth" } ] }
+setup = [ { op = "apply_power", power = "SKITTISH_POWER", amount = "SkittishAmount", to = "self" } ]
+[monsters.PHANTASMAL_GARDENER.moves]
+BITE_MOVE = [ { op = "attack", damage = "BiteDamage" } ]
+LASH_MOVE = [ { op = "attack", damage = "LashDamage" } ]
+FLAIL_MOVE = [ { op = "attack", damage = "FlailDamage", hits = "FlailRepeat" } ]
+ENLARGE_MOVE = [ { op = "apply_power", power = "STRENGTH_POWER", amount = "EnlargeStr", to = "self" } ]
+
+# `PhrogParasite`: `AfterAddedToRoom` gives it 4 Infested (a literal): when it dies four Wrigglers
+# take its place. Infect and Lash alternate, Infect first; Infect puts `_infestAmt` = 3 Infections in
+# the discard pile, Lash is 4 hits (`_lashRepeat`). The graph's RAND node has no state leading to
+# it, so it never runs.
+[monsters.PHROG_PARASITE]
+source = "PhrogParasite.AfterAddedToRoom, PhrogParasite.GenerateMoveStateMachine, PhrogParasite.InfectMove, PhrogParasite.LashMove"
+setup = [ { op = "apply_power", power = "INFESTED_POWER", amount = 4, to = "self" } ]
+[monsters.PHROG_PARASITE.moves]
+INFECT_MOVE = [ { op = "add_cards", card = "INFECTION", count = 3, pile = "discard" } ]
+LASH_MOVE = [ { op = "attack", damage = "LashDamage", hits = 4 } ]
+
+# `SkulkingColony`: `AfterAddedToRoom` gives it 20 Hardened Shell (a literal). Zoom twice, then
+# Inertia (an attack and `InertiaStrengthGain` Strength), then Piercing Stabs (`PiercingStabsRepeat`
+# hits), and round again. ZOOM_MOVE and ZOOM_MOVE_2 are the same attack.
+[monsters.SKULKING_COLONY]
+source = "SkulkingColony.AfterAddedToRoom, SkulkingColony.GenerateMoveStateMachine, SkulkingColony.ZoomMove, SkulkingColony.InertiaMove, SkulkingColony.PiercingStabsMove"
+setup = [ { op = "apply_power", power = "HARDENED_SHELL_POWER", amount = 20, to = "self" } ]
+[monsters.SKULKING_COLONY.moves]
+ZOOM_MOVE = [ { op = "attack", damage = "ZoomDamage" } ]
+ZOOM_MOVE_2 = [ { op = "attack", damage = "ZoomDamage" } ]
+INERTIA_MOVE = [
+  { op = "attack", damage = "InertiaDamage" },
+  { op = "apply_power", power = "STRENGTH_POWER", amount = "InertiaStrengthGain", to = "self" },
+]
+PIERCING_STABS_MOVE = [ { op = "attack", damage = "PiercingStabsDamage", hits = "PiercingStabsRepeat" } ]
+
+# `TerrorEel`: `AfterAddedToRoom` gives it Shriek (`ShriekAmount`). Crash and Thrash alternate, Crash
+# first. Thrash hits `ThrashRepeat` times and then gives it 6 Vigor (a literal) for its next attack.
+# Shriek stuns it into TERROR_MOVE when its HP falls to the amount: 99 Vulnerable on the player,
+# then Crash. STUN_MOVE is in the graph but no state leads to it, so it never runs.
+[monsters.TERROR_EEL]
+source = "TerrorEel.AfterAddedToRoom, TerrorEel.GenerateMoveStateMachine, TerrorEel.CrashMove, TerrorEel.ThrashMove, TerrorEel.StunMove, TerrorEel.TerrorMove"
+setup = [ { op = "apply_power", power = "SHRIEK_POWER", amount = "ShriekAmount", to = "self" } ]
+[monsters.TERROR_EEL.moves]
+CRASH_MOVE = [ { op = "attack", damage = "CrashDamage" } ]
+THRASH_MOVE = [
+  { op = "attack", damage = "ThrashDamage", hits = "ThrashRepeat" },
+  { op = "apply_power", power = "VIGOR_POWER", amount = 6, to = "self" },
+]
+STUN_MOVE = []
+TERROR_MOVE = [ { op = "apply_power", power = "VULNERABLE_POWER", amount = 99, to = "player" } ]
+
+# `Wriggler`: no setup. `InfestedPower` sets `StartStunned`, so it starts on SPAWNED_MOVE, which
+# does nothing, and then on INIT_MOVE, which picks by slot: wriggler1 and wriggler3 bite, wriggler2
+# and wriggler4 wriggle (an Infection in the discard pile and 2 Strength, `_wriggleStrength`). Bite
+# and Wriggle then alternate. Without `StartStunned` it starts on INIT_MOVE directly.
+[monsters.WRIGGLER]
+source = "Wriggler.GenerateMoveStateMachine, Wriggler.SpawnedMove, Wriggler.BiteMove, Wriggler.WriggleMove"
+flags = ["StartStunned"]
+start = [ { flag = "StartStunned", value = 1, state = "SPAWNED_MOVE" } ]
+conditions = { INIT_MOVE = [ { slot = "wriggler1" }, { slot = "wriggler2" }, { slot = "wriggler3" }, { slot = "wriggler4" } ] }
+[monsters.WRIGGLER.moves]
+SPAWNED_MOVE = []
+NASTY_BITE_MOVE = [ { op = "attack", damage = "BiteDamage" } ]
+WRIGGLE_MOVE = [
+  { op = "add_cards", card = "INFECTION", count = 1, pile = "discard" },
+  { op = "apply_power", power = "STRENGTH_POWER", amount = 2, to = "self" },
+]
+
+# ---- Act 1 bosses (4.4e1) ---------------------------------------------------------------------
+
+# `KinFollower`: `AfterAddedToRoom` gives it Minion 1. Quick Slash, Boomerang (`_boomerangRepeat` = 2
+# hits, a private const) and Power Dance (`DanceStrength` Strength), in a ring. `TheKinBoss` sets
+# `StartsWithDance` on the follower in `slot1`, which then starts on Power Dance.
+[monsters.KIN_FOLLOWER]
+source = "KinFollower.AfterAddedToRoom, KinFollower.GenerateMoveStateMachine, KinFollower.QuickSlashMove, KinFollower.BoomerangMove, KinFollower.PowerDanceMove"
+flags = ["StartsWithDance"]
+start = [ { flag = "StartsWithDance", value = 1, state = "POWER_DANCE_MOVE" } ]
+setup = [ { op = "apply_power", power = "MINION_POWER", amount = 1, to = "self" } ]
+[monsters.KIN_FOLLOWER.moves]
+QUICK_SLASH_MOVE = [ { op = "attack", damage = "QuickSlashDamage" } ]
+BOOMERANG_MOVE = [ { op = "attack", damage = "BoomerangDamage", hits = 2 } ]
+POWER_DANCE_MOVE = [ { op = "apply_power", power = "STRENGTH_POWER", amount = "DanceStrength", to = "self" } ]
+
+# `KinPriest`: Orb of Frailty (attack, 1 Frail), Orb of Weakness (attack, 1 Weak), Beam
+# (`_beamRepeat` = 3 hits) and Ritual (`RitualStrength` Strength), in a ring. Its `AfterDeath` only
+# plays the music and a line.
+[monsters.KIN_PRIEST]
+source = "KinPriest.GenerateMoveStateMachine, KinPriest.OrbOfFrailtyMove, KinPriest.OrbOfWeaknessMove, KinPriest.BeamMove, KinPriest.RitualMove"
+[monsters.KIN_PRIEST.moves]
+ORB_OF_FRAILTY_MOVE = [
+  { op = "attack", damage = "OrbOfFrailtyDamage" },
+  { op = "apply_power", power = "FRAIL_POWER", amount = 1, to = "player" },
+]
+ORB_OF_WEAKNESS_MOVE = [
+  { op = "attack", damage = "OrbOfWeaknessDamage" },
+  { op = "apply_power", power = "WEAK_POWER", amount = 1, to = "player" },
+]
+BEAM_MOVE = [ { op = "attack", damage = "BeamDamage", hits = 3 } ]
+RITUAL_MOVE = [ { op = "apply_power", power = "STRENGTH_POWER", amount = "RitualStrength", to = "self" } ]
+
+# `Vantom`: `AfterAddedToRoom` gives it Slippery `SlipperyAmt`. Ink Blot, Inky Lance (2 hits),
+# Dismember (an attack, then 3 Wounds in the discard pile, `_dismemberWounds`) and Prepare (2
+# Strength, `_prepareStrength`), in a ring.
+[monsters.VANTOM]
+source = "Vantom.AfterAddedToRoom, Vantom.GenerateMoveStateMachine, Vantom.InkBlotMove, Vantom.InkyLanceMove, Vantom.DismemberMove, Vantom.PrepareMove"
+setup = [ { op = "apply_power", power = "SLIPPERY_POWER", amount = "SlipperyAmt", to = "self" } ]
+[monsters.VANTOM.moves]
+INK_BLOT_MOVE = [ { op = "attack", damage = "InkBlotDamage" } ]
+INKY_LANCE_MOVE = [ { op = "attack", damage = "InkyLanceDamage", hits = 2 } ]
+DISMEMBER_MOVE = [
+  { op = "attack", damage = "DismemberDamage" },
+  { op = "add_cards", card = "WOUND", count = 3, pile = "discard" },
+]
+PREPARE_MOVE = [ { op = "apply_power", power = "STRENGTH_POWER", amount = 2, to = "self" } ]
+
+# `SoulFysh`: Beckon (one Beckon into the draw pile at a random place and one into the discard
+# pile, `BeckonMoveAmount` = 2 in all), De-Gas, Gaze (an attack and a Beckon in the discard pile),
+# Fade (2 Intangible on itself) and Scream (an attack and `ScreamMoveAmount` Vulnerable), in a
+# ring. Its other hooks only play the music.
+[monsters.SOUL_FYSH]
+source = "SoulFysh.GenerateMoveStateMachine, SoulFysh.BeckonMove, SoulFysh.DeGasMove, SoulFysh.GazeMove, SoulFysh.FadeMove, SoulFysh.ScreamMove"
+[monsters.SOUL_FYSH.moves]
+BECKON_MOVE = [
+  { op = "add_cards", card = "BECKON", count = 1, pile = "draw" },
+  { op = "add_cards", card = "BECKON", count = 1, pile = "discard" },
+]
+DE_GAS_MOVE = [ { op = "attack", damage = "DeGasDamage" } ]
+GAZE_MOVE = [
+  { op = "attack", damage = "GazeDamage" },
+  { op = "add_cards", card = "BECKON", count = 1, pile = "discard" },
+]
+FADE_MOVE = [ { op = "apply_power", power = "INTANGIBLE_POWER", amount = 2, to = "self" } ]
+SCREAM_MOVE = [
+  { op = "attack", damage = "ScreamDamage" },
+  { op = "apply_power", power = "VULNERABLE_POWER", amount = "ScreamMoveAmount", to = "player" },
+]
+
+# `LagavulinMatriarch`: `AfterAddedToRoom` runs `Sleep`: 12 Plating and 3 Asleep (literals). Sleep
+# does nothing; `SLEEP_BRANCH` goes back to it while the monster has Asleep and to Slash once it
+# does not. Slash, Disembowel (`DisembowelRepeat` hits), Slash 2 (an attack and `Slash2Block` block)
+# and Soul Siphon (-2 Strength and -2 Dexterity on the player, 2 Strength on itself), in a ring.
+# `AsleepPower` wakes it (a stun into Slash) when a hit takes HP.
+[monsters.LAGAVULIN_MATRIARCH]
+source = "LagavulinMatriarch.AfterAddedToRoom, LagavulinMatriarch.Sleep, LagavulinMatriarch.GenerateMoveStateMachine, LagavulinMatriarch.SlashMove, LagavulinMatriarch.Slash2Move, LagavulinMatriarch.DisembowelMove, LagavulinMatriarch.SoulSiphonMove"
+conditions = { SLEEP_BRANCH = [ { has_power = "ASLEEP_POWER" }, { lacks_power = "ASLEEP_POWER" } ] }
+setup = [
+  { op = "apply_power", power = "PLATING_POWER", amount = 12, to = "self" },
+  { op = "apply_power", power = "ASLEEP_POWER", amount = 3, to = "self" },
+]
+[monsters.LAGAVULIN_MATRIARCH.moves]
+SLEEP_MOVE = []
+SLASH_MOVE = [ { op = "attack", damage = "SlashDamage" } ]
+SLASH2_MOVE = [
+  { op = "attack", damage = "Slash2Damage" },
+  { op = "block", amount = "Slash2Block" },
+]
+DISEMBOWEL_MOVE = [ { op = "attack", damage = "DisembowelDamage", hits = "DisembowelRepeat" } ]
+SOUL_SIPHON_MOVE = [
+  { op = "apply_power", power = "STRENGTH_POWER", amount = -2, to = "player" },
+  { op = "apply_power", power = "DEXTERITY_POWER", amount = -2, to = "player" },
+  { op = "apply_power", power = "STRENGTH_POWER", amount = 2, to = "self" },
+]
+
+# `CeremonialBeast`: Stamp gives itself `PlowAmount` Plow; Plow hits for `PlowDamage` and then gives
+# `PlowStrength` Strength; Beast Cry gives the player Ringing; Stomp and Crush (an attack, then
+# `CrushStrength` Strength). `STUN_MOVE` is never current: `PlowPower` stuns through
+# `CreatureCmd.Stun`, which makes its own STUNNED move, so the graph's one does nothing here.
+[monsters.CEREMONIAL_BEAST]
+source = "CeremonialBeast.GenerateMoveStateMachine, CeremonialBeast.StampMove, CeremonialBeast.PlowMove, CeremonialBeast.StunnedMove, CeremonialBeast.BeastCryMove, CeremonialBeast.StompMove, CeremonialBeast.CrushMove"
+[monsters.CEREMONIAL_BEAST.moves]
+STAMP_MOVE = [ { op = "apply_power", power = "PLOW_POWER", amount = "PlowAmount", to = "self" } ]
+PLOW_MOVE = [
+  { op = "attack", damage = "PlowDamage" },
+  { op = "apply_power", power = "STRENGTH_POWER", amount = "PlowStrength", to = "self" },
+]
+STUN_MOVE = []
+BEAST_CRY_MOVE = [ { op = "apply_power", power = "RINGING_POWER", amount = 1, to = "player" } ]
+STOMP_MOVE = [ { op = "attack", damage = "StompDamage" } ]
+CRUSH_MOVE = [
+  { op = "attack", damage = "CrushDamage" },
+  { op = "apply_power", power = "STRENGTH_POWER", amount = "CrushStrength", to = "self" },
+]
+
+# `WaterfallGiant`: `AfterAddedToRoom` sets `CurrentPressureGunDamage` to `BasePressureGunDamage`.
+# Every move but About to Blow and Explode adds Steam Eruption (Pressurize `PressurizeAmount`, the
+# rest 3); Pressure Gun grows its own damage by `PressureGunIncrease`; Siphon heals `SiphonHeal` (one
+# player). When it dies `SteamEruptionPower` revives it into About to Blow (`Combat::enemy_leaves_room`
+# and `hooks.rs`), which stores the stacks and removes the power, and Explode hits for them and kills
+# it. The data holds 0 for the damage of Pressure Gun and Explode, so `intent_damage` shows the flags.
+[monsters.WATERFALL_GIANT]
+source = "WaterfallGiant.AfterAddedToRoom, WaterfallGiant.GenerateMoveStateMachine, WaterfallGiant.PressurizeMove, WaterfallGiant.PressureUpMove, WaterfallGiant.StompMove, WaterfallGiant.RamMove, WaterfallGiant.SiphonMove, WaterfallGiant.PressureGunMove, WaterfallGiant.AboutToBlowMove, WaterfallGiant.ExplodeMove"
+flags = ["CurrentPressureGunDamage", "SteamEruptionDamage"]
+setup = [ { op = "set_flag", flag = "CurrentPressureGunDamage", amount = "BasePressureGunDamage" } ]
+intent_damage = { PRESSURE_GUN_MOVE = { flag = "CurrentPressureGunDamage" }, EXPLODE_MOVE = { flag = "SteamEruptionDamage" } }
+[monsters.WATERFALL_GIANT.moves]
+PRESSURIZE_MOVE = [ { op = "apply_power", power = "STEAM_ERUPTION_POWER", amount = "PressurizeAmount", to = "self" } ]
+STOMP_MOVE = [
+  { op = "attack", damage = "StompDamage" },
+  { op = "apply_power", power = "WEAK_POWER", amount = 1, to = "player" },
+  { op = "apply_power", power = "STEAM_ERUPTION_POWER", amount = 3, to = "self" },
+]
+RAM_MOVE = [
+  { op = "attack", damage = "RamDamage" },
+  { op = "apply_power", power = "STEAM_ERUPTION_POWER", amount = 3, to = "self" },
+]
+SIPHON_MOVE = [
+  { op = "heal", amount = "SiphonHeal" },
+  { op = "apply_power", power = "STEAM_ERUPTION_POWER", amount = 3, to = "self" },
+]
+PRESSURE_GUN_MOVE = [
+  { op = "attack", damage = { flag = "CurrentPressureGunDamage" } },
+  { op = "add_flag", flag = "CurrentPressureGunDamage", amount = "PressureGunIncrease" },
+  { op = "apply_power", power = "STEAM_ERUPTION_POWER", amount = 3, to = "self" },
+]
+PRESSURE_UP_MOVE = [
+  { op = "attack", damage = "PressureUpDamage" },
+  { op = "apply_power", power = "STEAM_ERUPTION_POWER", amount = 3, to = "self" },
+]
+ABOUT_TO_BLOW_MOVE = [ { op = "spend_power_into_flag", power = "STEAM_ERUPTION_POWER", flag = "SteamEruptionDamage" } ]
+EXPLODE_MOVE = [
+  { op = "attack", damage = { flag = "SteamEruptionDamage" } },
+  { op = "kill_self" },
+]
+
+# ---- Step 4.7b1a: Hive weak and normal monsters ------------------------------------------------
+
+# `BowlbugEgg`: Bite attacks and then gains `ProtectBlock` (`GainBlock(Creature, ProtectBlock,
+# ValueProp.Move)`), every turn. Its `AfterAddedToRoom` only picks a skin.
+[monsters.BOWLBUG_EGG]
+source = "BowlbugEgg.GenerateMoveStateMachine"
+[monsters.BOWLBUG_EGG.moves]
+BITE_MOVE = [ { op = "attack", damage = "BiteDamage" }, { op = "block", amount = "ProtectBlock" } ]
+
+# `BowlbugNectar`: Thrash, Buff (`BuffStrengthGain` Strength to itself), Thrash2, then Thrash2 forever.
+[monsters.BOWLBUG_NECTAR]
+source = "BowlbugNectar.GenerateMoveStateMachine"
+[monsters.BOWLBUG_NECTAR.moves]
+THRASH_MOVE = [ { op = "attack", damage = "ThrashDamage" } ]
+BUFF_MOVE = [ { op = "apply_power", power = "STRENGTH_POWER", amount = "BuffStrengthGain", to = "self" } ]
+THRASH2_MOVE = [ { op = "attack", damage = "ThrashDamage" } ]
+
+# `BowlbugSilk`: Toxic Spit (1 Weak, a literal) and Thrash (`_thrashRepeat` = 2 hits), in turn.
+[monsters.BOWLBUG_SILK]
+source = "BowlbugSilk.GenerateMoveStateMachine"
+[monsters.BOWLBUG_SILK.moves]
+THRASH_MOVE = [ { op = "attack", damage = "ThrashDamage", hits = 2 } ]
+TOXIC_SPIT_MOVE = [ { op = "apply_power", power = "WEAK_POWER", amount = 1, to = "player" } ]
+
+# `SpinyToad`: Protruding Spikes (5 Thorns, a literal), Spike Explosion (the attack, then -5
+# Thorns) and Tongue Lash, in a ring.
+[monsters.SPINY_TOAD]
+source = "SpinyToad.GenerateMoveStateMachine"
+[monsters.SPINY_TOAD.moves]
+PROTRUDING_SPIKES_MOVE = [ { op = "apply_power", power = "THORNS_POWER", amount = 5, to = "self" } ]
+SPIKE_EXPLOSION_MOVE = [
+  { op = "attack", damage = "ExplosionDamage" },
+  { op = "apply_power", power = "THORNS_POWER", amount = -5, to = "self" },
+]
+TONGUE_LASH_MOVE = [ { op = "attack", damage = "LashDamage" } ]
+
+# `Chomper`: `AfterAddedToRoom` gives it 2 Artifact. Clamp (`_clampRepeat` = 2 hits) and Screech
+# (3 Dazed to the discard pile, `_screechStatusCount`) alternate. `ChompersNormal` and
+# `TunnelerNormal` set `ScreamFirst` on one Chomper, which then opens with Screech.
+[monsters.CHOMPER]
+source = "Chomper.AfterAddedToRoom, Chomper.GenerateMoveStateMachine"
+flags = ["ScreamFirst"]
+start = [ { flag = "ScreamFirst", value = 1, state = "SCREECH_MOVE" } ]
+setup = [ { op = "apply_power", power = "ARTIFACT_POWER", amount = 2, to = "self" } ]
+[monsters.CHOMPER.moves]
+CLAMP_MOVE = [ { op = "attack", damage = "ClampDamage", hits = 2 } ]
+SCREECH_MOVE = [ { op = "add_cards", card = "DAZED", count = 3, pile = "discard" } ]
+
+# `Myte`: the first move depends on the slot `MytesNormal` puts it in (first Toxic, second Suck),
+# then Toxic, Bite and Suck go round in a ring. Toxic puts `_toxicCount` = 2 Toxic into the hand
+# (`AddToCombatAndPreview<Toxic>(targets, PileType.Hand, 2)`). Suck attacks and then gives it
+# `SuckStrength` Strength.
+[monsters.MYTE]
+source = "Myte.GenerateMoveStateMachine, Myte.ToxicMove, Myte.BiteMove, Myte.SuckMove"
+conditions = { INIT_MOVE = [ { slot = "first" }, { slot = "second" } ] }
+[monsters.MYTE.moves]
+TOXIC_MOVE = [ { op = "add_cards", card = "TOXIC", count = 2, pile = "hand" } ]
+BITE_MOVE = [ { op = "attack", damage = "BiteDamage" } ]
+SUCK_MOVE = [
+  { op = "attack", damage = "SuckDamage" },
+  { op = "apply_power", power = "STRENGTH_POWER", amount = "SuckStrength", to = "self" },
+]
+
+# `Parafright`: `AfterAddedToRoom` applies Illusion to itself (whose `AfterApplied` makes it a
+# minion), then Slam forever. HP is a fixed 21. `ShouldDisappearFromDoom` is false: `TODO(4.7g2)`
+# when Doom exists.
+[monsters.PARAFRIGHT]
+source = "Parafright.AfterAddedToRoom, Parafright.GenerateMoveStateMachine, Parafright.SlamMove"
+setup = [ { op = "apply_power", power = "ILLUSION_POWER", amount = 1, to = "self" } ]
+[monsters.PARAFRIGHT.moves]
+SLAM_MOVE = [ { op = "attack", damage = "SlamDamage" } ]
+
+# `TheObscura`: Illusion first (`CreatureCmd.Add<Parafright>(state, "illusion")`, guarded by
+# `IsLiveCombat`, which a fight always is), then a random pick of Piercing Gaze, Wail (3 Strength
+# to every teammate, `GetTeammatesOf`, itself included) and Hardening Strike (attack, then
+# `HardeningStrikeBlock`), none repeating, after every move.
+[monsters.THE_OBSCURA]
+source = "TheObscura.GenerateMoveStateMachine, TheObscura.IllusionMove, TheObscura.PiercingGazeMove, TheObscura.WailMove, TheObscura.HardeningStrikeMove"
+[monsters.THE_OBSCURA.moves]
+ILLUSION_MOVE = [ { op = "summon", monster = "PARAFRIGHT", slot = "illusion" } ]
+PIERCING_GAZE_MOVE = [ { op = "attack", damage = "PiercingGazeDamage" } ]
+SAIL_MOVE = [ { op = "apply_power", power = "STRENGTH_POWER", amount = 3, to = "teammates" } ]
+HARDENING_STRIKE_MOVE = [
+  { op = "attack", damage = "HardeningStrikeDamage" },
+  { op = "block", amount = "HardeningStrikeBlock" },
+]
+
+# `Exoskeleton`: `AfterAddedToRoom` gives it 9 Hard To Kill. The first move depends on the slot
+# `ExoskeletonsNormal` puts it in (first Skitter, second Mandibles, third Enrage, fourth the random
+# pick). Skitter is `SkitterRepeats` hits and goes to the random node; Mandibles goes to Enrage
+# (`_buffAmount` = 2 Strength, to itself) and then to the random node, which picks Skitter or
+# Mandibles and never the last move twice.
+[monsters.EXOSKELETON]
+source = "Exoskeleton.AfterAddedToRoom, Exoskeleton.GenerateMoveStateMachine"
+conditions = { INIT_MOVE = [ { slot = "first" }, { slot = "second" }, { slot = "third" }, { slot = "fourth" } ] }
+setup = [ { op = "apply_power", power = "HARD_TO_KILL_POWER", amount = 9, to = "self" } ]
+[monsters.EXOSKELETON.moves]
+SKITTER_MOVE = [ { op = "attack", damage = "SkitterDamage", hits = "SkitterRepeats" } ]
+MANDIBLES_MOVE = [ { op = "attack", damage = "MandiblesDamage" } ]
+ENRAGE_MOVE = [ { op = "apply_power", power = "STRENGTH_POWER", amount = 2, to = "self" } ]
+
+# `HunterKiller`: Tenderizing Goop (1 Tender to the player, a literal in `GoopMove`) first, then the
+# random node: Bite (cannot repeat) or Puncture (`CanRepeatXTimes(2)`, `_punctureRepeat` = 3
+# hits); every move goes back to it.
+[monsters.HUNTER_KILLER]
+source = "HunterKiller.GenerateMoveStateMachine, HunterKiller.GoopMove, HunterKiller.BiteMove, HunterKiller.PunctureMove"
+[monsters.HUNTER_KILLER.moves]
+TENDERIZING_GOOP_MOVE = [ { op = "apply_power", power = "TENDER_POWER", amount = 1, to = "player" } ]
+BITE_MOVE = [ { op = "attack", damage = "BiteDamage" } ]
+PUNCTURE_MOVE = [ { op = "attack", damage = "PunctureDamage", hits = 3 } ]
+
+# `LouseProgenitor`: `AfterAddedToRoom` gives it Curl Up for `CurlBlock`. Web Cannon (the attack,
+# then 2 Frail, a literal in `WebMove`), Curl and Grow (`CurlBlock` block, then `GrowStrength`
+# Strength; its `Curled` flag only drives an animation) and Pounce go round in a ring.
+[monsters.LOUSE_PROGENITOR]
+source = "LouseProgenitor.AfterAddedToRoom, LouseProgenitor.GenerateMoveStateMachine, LouseProgenitor.WebMove, LouseProgenitor.CurlAndGrowMove, LouseProgenitor.PounceMove"
+setup = [ { op = "apply_power", power = "CURL_UP_POWER", amount = "CurlBlock", to = "self" } ]
+[monsters.LOUSE_PROGENITOR.moves]
+WEB_CANNON_MOVE = [
+  { op = "attack", damage = "WebDamage" },
+  { op = "apply_power", power = "FRAIL_POWER", amount = 2, to = "player" },
+]
+CURL_AND_GROW_MOVE = [
+  { op = "block", amount = "CurlBlock" },
+  { op = "apply_power", power = "STRENGTH_POWER", amount = "GrowStrength", to = "self" },
+]
+POUNCE_MOVE = [ { op = "attack", damage = "PounceDamage" } ]

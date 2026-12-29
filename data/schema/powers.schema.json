@@ -1,0 +1,274 @@
+{
+ "$defs": {
+  "Power": {
+   "additionalProperties": false,
+   "description": "One power as the game defines it (every concrete ``PowerModel``, minus mocks).",
+   "properties": {
+    "allow_negative": {
+     "title": "Allow Negative",
+     "type": "boolean"
+    },
+    "class_name": {
+     "title": "Class Name",
+     "type": "string"
+    },
+    "consts": {
+     "additionalProperties": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "number"
+       }
+      ]
+     },
+     "title": "Consts",
+     "type": "object"
+    },
+    "id": {
+     "title": "Id",
+     "type": "string"
+    },
+    "instance_type": {
+     "enum": [
+      "None",
+      "Instanced",
+      "InstancedPerApplier"
+     ],
+     "title": "Instance Type",
+     "type": "string"
+    },
+    "overrides": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Overrides",
+     "type": "array"
+    },
+    "scale_in_multiplayer": {
+     "title": "Scale In Multiplayer",
+     "type": "boolean"
+    },
+    "stack_type": {
+     "enum": [
+      "None",
+      "Counter",
+      "Single"
+     ],
+     "title": "Stack Type",
+     "type": "string"
+    },
+    "text": {
+     "$ref": "#/$defs/PowerText"
+    },
+    "type": {
+     "enum": [
+      "None",
+      "Buff",
+      "Debuff"
+     ],
+     "title": "Type",
+     "type": "string"
+    },
+    "vars": {
+     "items": {
+      "$ref": "#/$defs/Var"
+     },
+     "title": "Vars",
+     "type": "array"
+    }
+   },
+   "required": [
+    "id",
+    "class_name",
+    "type",
+    "stack_type",
+    "instance_type",
+    "allow_negative",
+    "scale_in_multiplayer",
+    "vars",
+    "overrides",
+    "consts",
+    "text"
+   ],
+   "title": "Power",
+   "type": "object"
+  },
+  "PowerText": {
+   "additionalProperties": false,
+   "description": "Rules text from the ``powers`` table. Internal powers may have none of it.",
+   "properties": {
+    "description": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Description"
+    },
+    "description_key": {
+     "title": "Description Key",
+     "type": "string"
+    },
+    "remote_description": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Remote Description"
+    },
+    "smart_description": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Smart Description"
+    },
+    "title": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Title"
+    },
+    "title_key": {
+     "title": "Title Key",
+     "type": "string"
+    }
+   },
+   "required": [
+    "title",
+    "description",
+    "smart_description",
+    "remote_description",
+    "title_key",
+    "description_key"
+   ],
+   "title": "PowerText",
+   "type": "object"
+  },
+  "Source": {
+   "additionalProperties": false,
+   "description": "Where the data came from, so a stale file can be told apart from a fresh one.",
+   "properties": {
+    "extractor": {
+     "title": "Extractor",
+     "type": "string"
+    },
+    "sts2_sha256": {
+     "title": "Sts2 Sha256",
+     "type": "string"
+    }
+   },
+   "required": [
+    "sts2_sha256",
+    "extractor"
+   ],
+   "title": "Source",
+   "type": "object"
+  },
+  "Var": {
+   "additionalProperties": false,
+   "description": "One ``DynamicVar``: a named number a card or relic uses (damage, block, a power amount).",
+   "properties": {
+    "base": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "number"
+      }
+     ],
+     "title": "Base"
+    },
+    "kind": {
+     "title": "Kind",
+     "type": "string"
+    },
+    "name": {
+     "title": "Name",
+     "type": "string"
+    },
+    "power": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Power"
+    },
+    "text": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Text"
+    }
+   },
+   "required": [
+    "name",
+    "kind",
+    "base"
+   ],
+   "title": "Var",
+   "type": "object"
+  }
+ },
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "description": "``data/<version>/powers.json``.",
+ "properties": {
+  "game_version": {
+   "title": "Game Version",
+   "type": "string"
+  },
+  "powers": {
+   "items": {
+    "$ref": "#/$defs/Power"
+   },
+   "title": "Powers",
+   "type": "array"
+  },
+  "schema_version": {
+   "title": "Schema Version",
+   "type": "integer"
+  },
+  "source": {
+   "$ref": "#/$defs/Source"
+  }
+ },
+ "required": [
+  "schema_version",
+  "game_version",
+  "source",
+  "powers"
+ ],
+ "title": "PowersFile",
+ "type": "object"
+}

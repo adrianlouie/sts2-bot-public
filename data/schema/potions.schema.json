@@ -1,0 +1,297 @@
+{
+ "$defs": {
+  "Potion": {
+   "additionalProperties": false,
+   "description": "One potion as the game defines it (``ModelDb.AllPotions``, minus the mock potion).",
+   "properties": {
+    "can_be_generated_in_combat": {
+     "title": "Can Be Generated In Combat",
+     "type": "boolean"
+    },
+    "character": {
+     "anyOf": [
+      {
+       "enum": [
+        "ironclad",
+        "silent",
+        "regent",
+        "necrobinder",
+        "defect"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Character"
+    },
+    "class_name": {
+     "title": "Class Name",
+     "type": "string"
+    },
+    "consts": {
+     "additionalProperties": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "number"
+       }
+      ]
+     },
+     "title": "Consts",
+     "type": "object"
+    },
+    "deprecated": {
+     "title": "Deprecated",
+     "type": "boolean"
+    },
+    "id": {
+     "title": "Id",
+     "type": "string"
+    },
+    "overrides": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Overrides",
+     "type": "array"
+    },
+    "pool": {
+     "title": "Pool",
+     "type": "string"
+    },
+    "pool_index": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Pool Index"
+    },
+    "rarity": {
+     "enum": [
+      "None",
+      "Common",
+      "Uncommon",
+      "Rare",
+      "Event",
+      "Token"
+     ],
+     "title": "Rarity",
+     "type": "string"
+    },
+    "target": {
+     "enum": [
+      "None",
+      "Self",
+      "AnyEnemy",
+      "AllEnemies",
+      "RandomEnemy",
+      "AnyPlayer",
+      "AnyAlly",
+      "AllAllies",
+      "TargetedNoCreature",
+      "Osty"
+     ],
+     "title": "Target",
+     "type": "string"
+    },
+    "text": {
+     "$ref": "#/$defs/Text"
+    },
+    "usage": {
+     "enum": [
+      "None",
+      "CombatOnly",
+      "AnyTime",
+      "Automatic"
+     ],
+     "title": "Usage",
+     "type": "string"
+    },
+    "vars": {
+     "items": {
+      "$ref": "#/$defs/Var"
+     },
+     "title": "Vars",
+     "type": "array"
+    }
+   },
+   "required": [
+    "id",
+    "class_name",
+    "pool",
+    "character",
+    "rarity",
+    "usage",
+    "target",
+    "can_be_generated_in_combat",
+    "vars",
+    "overrides",
+    "consts",
+    "deprecated",
+    "text"
+   ],
+   "title": "Potion",
+   "type": "object"
+  },
+  "Source": {
+   "additionalProperties": false,
+   "description": "Where the data came from, so a stale file can be told apart from a fresh one.",
+   "properties": {
+    "extractor": {
+     "title": "Extractor",
+     "type": "string"
+    },
+    "sts2_sha256": {
+     "title": "Sts2 Sha256",
+     "type": "string"
+    }
+   },
+   "required": [
+    "sts2_sha256",
+    "extractor"
+   ],
+   "title": "Source",
+   "type": "object"
+  },
+  "Text": {
+   "additionalProperties": false,
+   "description": "English rules text from the ``.pck``, with SmartFormat placeholders left unfilled.",
+   "properties": {
+    "description": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Description"
+    },
+    "description_key": {
+     "title": "Description Key",
+     "type": "string"
+    },
+    "title": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Title"
+    },
+    "title_key": {
+     "title": "Title Key",
+     "type": "string"
+    }
+   },
+   "required": [
+    "title",
+    "description",
+    "title_key",
+    "description_key"
+   ],
+   "title": "Text",
+   "type": "object"
+  },
+  "Var": {
+   "additionalProperties": false,
+   "description": "One ``DynamicVar``: a named number a card or relic uses (damage, block, a power amount).",
+   "properties": {
+    "base": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "number"
+      }
+     ],
+     "title": "Base"
+    },
+    "kind": {
+     "title": "Kind",
+     "type": "string"
+    },
+    "name": {
+     "title": "Name",
+     "type": "string"
+    },
+    "power": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Power"
+    },
+    "text": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Text"
+    }
+   },
+   "required": [
+    "name",
+    "kind",
+    "base"
+   ],
+   "title": "Var",
+   "type": "object"
+  }
+ },
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "description": "``data/<version>/potions.json``.",
+ "properties": {
+  "game_version": {
+   "title": "Game Version",
+   "type": "string"
+  },
+  "potions": {
+   "items": {
+    "$ref": "#/$defs/Potion"
+   },
+   "title": "Potions",
+   "type": "array"
+  },
+  "schema_version": {
+   "title": "Schema Version",
+   "type": "integer"
+  },
+  "source": {
+   "$ref": "#/$defs/Source"
+  }
+ },
+ "required": [
+  "schema_version",
+  "game_version",
+  "source",
+  "potions"
+ ],
+ "title": "PotionsFile",
+ "type": "object"
+}

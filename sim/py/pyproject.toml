@@ -1,0 +1,22 @@
+[build-system]
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
+
+[project]
+name = "sts2-sim"
+version = "0.1.0"
+description = "Python bindings for the Slay the Spire 2 combat simulator"
+requires-python = ">=3.13"
+
+[tool.maturin]
+module-name = "sts2_sim"
+features = ["pyo3/extension-module"]
+
+[tool.uv]
+cache-keys = [
+    { file = "Cargo.toml" },
+    { file = "src/**/*.rs" },
+    { file = "../Cargo.toml" },
+    { file = "../src/**/*.rs" },
+    { file = "../effects/**" },
+]

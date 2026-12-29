@@ -1,0 +1,33 @@
+# Card effects of the colorless cards a live Ironclad run has met (a shop or an event offers the
+# colorless pool to any character), read from the decompiled classes of v0.111.1. Step 4.7 adds the
+# rest of the pool.
+
+verified_against = "v0.111.1"
+
+[cards]
+
+# `UltimateStrike.OnPlay`: one `DamageCmd.Attack(Damage)` at the chosen enemy; Damage is 14, 20
+# upgraded. Its Strike tag is what Perfected Strike and Strike Dummy read.
+[cards.ULTIMATE_STRIKE]
+source = "UltimateStrike.OnPlay"
+effects = [
+  { op = "damage", amount = "Damage", target = "chosen" },
+]
+
+# `TheGambit.OnPlay`: `GainBlock(Block)` (50, 75 upgraded), then one stack of `TheGambitPower`, whose
+# `AfterDamageReceived` kills its owner when a powered attack gets through the Block.
+[cards.THE_GAMBIT]
+source = "TheGambit.OnPlay"
+effects = [
+  { op = "block", amount = "Block" },
+  { op = "apply_power", power = "THE_GAMBIT_POWER", amount = 1, target = "self" },
+]
+
+# `NeowsFury.OnPlay`: one `DamageCmd.Attack(Damage)` (10, 14 upgraded), then up to `Cards` (2, 3
+# upgraded) cards of the discard pile go to the hand, as many as fit. An event card, so no pool lists it.
+[cards.NEOWS_FURY]
+source = "NeowsFury.OnPlay"
+effects = [
+  { op = "damage", amount = "Damage", target = "chosen" },
+  { op = "choose_up_to_from_discard", count = "Cards" },
+]
